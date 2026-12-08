@@ -859,3 +859,9 @@ body.dash-body {
 .modern-table tbody tr:hover {
     background: #f8fafc;
 }
+
+/* Pastikan elemen tersembunyi tidak tertimpa display: grid/flex */
+.hidden,
+[hidden] {
+    display: none !important;
+}
