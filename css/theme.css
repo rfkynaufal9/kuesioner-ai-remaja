@@ -494,3 +494,119 @@ main.container:has(#hasil-skor) .btn:hover {
   transform: translateY(-3px) scale(1.03);
   box-shadow: 0 10px 22px -6px rgba(124, 58, 237, 0.35);
 }
+
+/* =========================================================
+   ANIMASI INTERAKTIF SAAT DITEKAN (index.html & kuesioner.html)
+   ========================================================= */
+
+@keyframes softFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popSelect {
+  0%   { transform: scale(0.95); }
+  55%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes progressShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Animasi masuk halus untuk kartu di index & kuesioner */
+main.container:not(:has(#hasil-skor)) .card,
+main.container:not(:has(#hasil-skor)) .progress-wrap {
+  animation: softFadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Tombol: efek mengambang saat hover & membal ke dalam saat ditekan */
+main.container:not(:has(#hasil-skor)) .btn {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              background 0.2s ease;
+}
+
+main.container:not(:has(#hasil-skor)) .btn:active:not(:disabled) {
+  transform: scale(0.94) translateY(2px);
+  box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+}
+
+/* Kotak Persetujuan (index.html) & Kartu Pilihan (kuesioner.html) */
+main.container:not(:has(#hasil-skor)) .consent-check,
+main.container:not(:has(#hasil-skor)) .option-card,
+main.container:not(:has(#hasil-skor)) .likert-option,
+main.container:not(:has(#hasil-skor)) .scale-pill {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+/* Efek terangkat tipis saat disentuh kursor */
+main.container:not(:has(#hasil-skor)) .consent-check:hover,
+main.container:not(:has(#hasil-skor)) .option-card:hover,
+main.container:not(:has(#hasil-skor)) .likert-option:hover,
+main.container:not(:has(#hasil-skor)) .scale-pill:hover {
+  transform: translateY(-2px);
+}
+
+/* Efek membal masuk saat ditekan/diklik */
+main.container:not(:has(#hasil-skor)) .consent-check:active,
+main.container:not(:has(#hasil-skor)) .option-card:active,
+main.container:not(:has(#hasil-skor)) .likert-option:active,
+main.container:not(:has(#hasil-skor)) .scale-pill:active {
+  transform: scale(0.95);
+}
+
+/* Efek memantul (pop) saat pilihan berhasil dicentang/dipilih */
+main.container:not(:has(#hasil-skor)) .consent-check:has(input:checked),
+main.container:not(:has(#hasil-skor)) .option-card:has(input:checked),
+main.container:not(:has(#hasil-skor)) .likert-option:has(input:checked),
+main.container:not(:has(#hasil-skor)) .scale-pill:has(input:checked),
+main.container:not(:has(#hasil-skor)) .option-card.is-selected,
+main.container:not(:has(#hasil-skor)) .likert-option.is-selected,
+main.container:not(:has(#hasil-skor)) .scale-pill.is-selected {
+  animation: popSelect 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Kartu pertanyaan Likert menyala lembut saat sedang diisi */
+main.container:not(:has(#hasil-skor)) .likert-item {
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+main.container:not(:has(#hasil-skor)) .likert-item:hover,
+main.container:not(:has(#hasil-skor)) .likert-item:focus-within {
+  transform: translateY(-2px);
+  border-color: rgba(124, 58, 237, 0.35);
+  box-shadow: 0 10px 24px -10px rgba(124, 58, 237, 0.16);
+}
+
+/* Input teks & select membal halus saat diklik */
+main.container:not(:has(#hasil-skor)) .form-control {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+main.container:not(:has(#hasil-skor)) .form-control:focus {
+  transform: scale(1.006);
+}
+
+/* Progress Bar bergerak halus dengan kilau gradasi */
+main.container:not(:has(#hasil-skor)) .progress-fill {
+  background: linear-gradient(90deg, #8b5cf6 0%, #a78bfa 50%, #6d28d9 100%);
+  background-size: 200% 100%;
+  animation: progressShimmer 2.5s linear infinite;
+  transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
