@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard Peneliti — Analisis Pola Komunikasi &amp; Ketergantungan AI Remaja</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <main id="main-content" class="container-wide">
+    <!-- GERBANG LOGIN TOKEN PENELITI -->
+    <section id="login-section" class="card login-wrapper" aria-labelledby="judul-login">
+      <span class="badge">Khusus Peneliti • Akses Terbatas</span>
+      <h1 id="judul-login">Masuk ke Dashboard Analisis</h1>
+      <p class="text-muted">
+        Masukkan token peneliti yang tersimpan di sheet <code>Config</code> (<code>DASHBOARD_TOKEN</code>)
+        pada Google Sheets untuk memuat data anonim responden.
+      </p>
+
+      <form id="form-login" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-token">Token Peneliti</label>
+          <input
+            id="input-token"
+            class="form-control"
+            type="password"
+            autocomplete="off"
+            placeholder="Masukkan token rahasia..."
+            required
+          >
+        </div>
+
+        <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
+
+        <button id="btn-login" class="btn btn-primary btn-full" type="submit">
+          Buka Dashboard
+        </button>
+      </form>
+    </section>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <section id="dashboard-section" hidden aria-labelledby="judul-dashboard">
+      <header class="card">
+        <div class="dash-topbar">
+          <div>
+            <span class="badge">Dashboard Peneliti • Data Anonim</span>
+            <h1 id="judul-dashboard" style="margin-bottom: 0.25rem;">
+              Analisis Pola Komunikasi &amp; Ketergantungan Emosional AI
+            </h1>
+            <p id="last-updated" class="text-muted" style="margin-bottom: 0;">
+              Terakhir diperbarui: -
+            </p>
+          </div>
+          <div class="dash-actions">
+            <button id="btn-refresh" class="btn btn-secondary" type="button">
+              Muat Ulang Data
+            </button>
+            <button id="btn-logout" class="btn btn-secondary" type="button">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <div id="dummy-banner" class="alert alert-warning" role="status" hidden style="margin-bottom: 0;">
+          <strong>Info Data Uji:</strong> Terdapat <span id="dummy-count">0</span> baris data bertanda
+          <code>dummy</code> di dataset saat ini. Jangan lupa menjalankan <code>clearDummyData()</code>
+          di Apps Script sebelum analisis resmi.
+        </div>
+      </header>
+
+      <!-- BARIS KPI -->
+      <section class="kpi-grid" aria-label="Ringkasan indikator utama">
+        <article class="kpi-card">
+          <div class="kpi-label">Total Responden</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+          <div id="kpi-total-sub" class="kpi-sub">Sesuai filter aktif</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Rata-rata Skor Ketergantungan</div>
+          <div id="kpi-rata" class="kpi-value">0,00</div>
+          <div class="kpi-sub">Skala 1,00 – 5,00</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Persentase Kategori Tinggi</div>
+          <div id="kpi-tinggi" class="kpi-value">0%</div>
+          <div id="kpi-tinggi-sub" class="kpi-sub">0 responden</div>
+        </article>
+      </section>
+
+      <!-- FILTER INTERAKTIF SISI KLIEN -->
+      <section class="card" aria-labelledby="judul-filter">
+        <h2 id="judul-filter">Filter Data (Sisi Klien)</h2>
+        <div class="filter-grid">
+          <div class="form-group">
+            <label class="form-label" for="filter-jk">Jenis Kelamin</label>
+            <select id="filter-jk" class="form-control">
+              <option value="ALL">Semua</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-usia">Kelompok Usia</label>
+            <select id="filter-usia" class="form-control">
+              <option value="ALL">Semua Usia (10–21)</option>
+              <option value="10-12">10–12 tahun</option>
+              <option value="13-15">13–15 tahun</option>
+              <option value="16-18">16–18 tahun</option>
+              <option value="19-21">19–21 tahun</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-frekuensi">Frekuensi AI</label>
+            <select id="filter-frekuensi" class="form-control">
+              <option value="ALL">Semua</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-tujuan">Tujuan Utama AI</label>
+            <select id="filter-tujuan" class="form-control">
+              <option value="ALL">Semua</option>
+            </select>
+          </div>
+
+          <div>
+            <button id="btn-reset-filter" class="btn btn-secondary btn-full" type="button">
+              Reset Filter
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRAFIK CHART.JS -->
+      <section class="charts-grid" aria-label="Visualisasi grafik analisis">
+        <article class="chart-card">
+          <h2 class="chart-title">Tujuan Penggunaan AI</h2>
+          <p class="chart-subtitle">Distribusi jumlah responden berdasarkan tujuan utama</p>
+          <div class="chart-box">
+            <canvas id="chart-tujuan" aria-label="Grafik batang tujuan penggunaan AI"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <h2 class="chart-title">Frekuensi Penggunaan AI</h2>
+          <p class="chart-subtitle">Proporsi seberapa sering responden berinteraksi dengan AI</p>
+          <div class="chart-box">
+            <canvas id="chart-frekuensi" aria-label="Grafik donat frekuensi penggunaan AI"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <h2 class="chart-title">Topik Komunikasi dengan AI</h2>
+          <p class="chart-subtitle">Frekuensi kemunculan setiap topik (responden dapat memilih lebih dari satu)</p>
+          <div class="chart-box">
+            <canvas id="chart-topik" aria-label="Grafik batang horizontal topik komunikasi"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <h2 class="chart-title">Kategori Ketergantungan Emosional</h2>
+          <p class="chart-subtitle">Proporsi kategori Rendah, Sedang, dan Tinggi</p>
+          <div class="chart-box">
+            <canvas id="chart-kategori" aria-label="Grafik donat kategori ketergantungan"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card chart-card-wide">
+          <h2 class="chart-title">Hubungan Frekuensi Penggunaan vs Skor Ketergantungan</h2>
+          <p id="scatter-stats" class="chart-subtitle">
+            Scatter plot dengan garis tren regresi linear sederhana (1 = Jarang s.d. 4 = Setiap hari)
+          </p>
+          <div class="chart-box">
+            <canvas id="chart-scatter" aria-label="Scatter plot frekuensi penggunaan terhadap skor ketergantungan"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- TABEL DATA ANONIM & EKSPOR CSV -->
+      <section class="card" aria-labelledby="judul-tabel">
+        <div class="table-toolbar">
+          <div>
+            <h2 id="judul-tabel" style="margin-bottom: 0.2rem;">Tabel Data Anonim</h2>
+            <p class="text-muted" style="margin-bottom: 0;">
+              Data tanpa identitas pribadi dan tanpa fingerprint.
+            </p>
+          </div>
+          <button id="btn-export-csv" class="btn btn-primary" type="button">
+            Unduh CSV
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Waktu</th>
+                <th>Usia</th>
+                <th>Jenis Kelamin</th>
+                <th>Jenjang</th>
+                <th>Frekuensi</th>
+                <th>Durasi</th>
+                <th>Tujuan</th>
+                <th>Topik Komunikasi</th>
+                <th>Kepercayaan</th>
+                <th>Skor</th>
+                <th>Kategori</th>
+                <th>Tipe</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <span id="pagination-info" class="text-muted">Menampilkan 0 dari 0 data</span>
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn btn-secondary" type="button">Sebelumnya</button>
+            <span id="page-indicator" class="text-muted" style="padding: 0 0.4rem;">Hal 1 / 1</span>
+            <button id="btn-next-page" class="btn btn-secondary" type="button">Berikutnya</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

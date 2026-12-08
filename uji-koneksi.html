@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Uji Koneksi Fase 1 — Kuesioner AI Remaja</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <span class="badge">Fase 1 — Halaman Uji Koneksi &amp; Penulisan Sheets</span>
+      <h1>Uji Kirim Data ke Google Sheets</h1>
+      <p class="text-muted">
+        Halaman ini digunakan khusus untuk memverifikasi integrasi antara frontend
+        (<code>fetch POST</code> dengan <code>Content-Type: text/plain;charset=utf-8</code>)
+        dan Google Apps Script (<code>doPost</code>, <code>LockService</code>, validasi server,
+        serta <code>Scoring.gs</code>).
+      </p>
+
+      <div class="form-group">
+        <label class="form-label" for="input-url">URL Web App Apps Script (sementara dari config.js)</label>
+        <input
+          id="input-url"
+          class="form-control"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+        >
+        <p class="text-muted" style="margin-top: 0.4rem; margin-bottom: 0;">
+          Nilai awal otomatis membaca <code>CONFIG.APPS_SCRIPT_URL</code> di <code>js/config.js</code>.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="input-usia">Usia Uji (10–21)</label>
+        <input id="input-usia" class="form-control" type="number" min="10" max="21" value="16">
+      </div>
+
+      <div class="form-group" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <button id="btn-kirim-uji" class="btn btn-primary btn-full" type="button">
+          Kirim 1 Baris Data Uji ke Google Sheets
+        </button>
+        <button id="btn-reset-fp" class="btn btn-secondary btn-full" type="button">
+          Buat Fingerprint Uji Baru (untuk tes kirim baris kedua)
+        </button>
+      </div>
+
+      <div id="status-box" class="alert alert-info" role="status" aria-live="polite" hidden>
+        <strong id="status-judul"></strong>
+        <p id="status-pesan" style="margin-top: 0.35rem; margin-bottom: 0;"></p>
+        <pre id="status-json" class="code-box" hidden></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      const STORAGE_FP_KEY = 'uji_fase1_fp';
+      const inputUrl = document.getElementById('input-url');
+      const inputUsia = document.getElementById('input-usia');
+      const btnKirim = document.getElementById('btn-kirim-uji');
+      const btnResetFp = document.getElementById('btn-reset-fp');
+      const statusBox = document.getElementById('status-box');
+      const statusJudul = document.getElementById('status-judul');
+      const statusPesan = document.getElementById('status-pesan');
+      const statusJson = document.getElementById('status-json');
+
+      inputUrl.value = CONFIG.APPS_SCRIPT_URL;
+
+      // Membuat atau mengambil UUID acak di localStorage lalu meng-hash SHA-256
+      async function ambilFingerprintHash() {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error(
+            'Web Crypto API (crypto.subtle) membutuhkan akses melalui http://localhost atau https:// (jangan dibuka langsung via file://).'
+          );
+        }
+        let rawId = localStorage.getItem(STORAGE_FP_KEY);
+        if (!rawId) {
+          rawId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random();
+          localStorage.setItem(STORAGE_FP_KEY, rawId);
+        }
+        const buffer = new TextEncoder().encode(rawId);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function tampilkanStatus(tipe, judul, pesan, dataObj) {
+        statusBox.hidden = false;
+        statusBox.className = 'alert alert-' + tipe;
+        statusJudul.textContent = judul;
+        statusPesan.textContent = pesan;
+        if (dataObj) {
+          statusJson.hidden = false;
+          statusJson.textContent = JSON.stringify(dataObj, null, 2);
+        } else {
+          statusJson.hidden = true;
+          statusJson.textContent = '';
+        }
+      }
+
+      btnResetFp.addEventListener('click', function () {
+        const baru = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random();
+        localStorage.setItem(STORAGE_FP_KEY, baru);
+        tampilkanStatus(
+          'info',
+          'Fingerprint uji diperbarui',
+          'Perangkat uji sekarang memiliki identitas hash acak baru dan siap mengirim 1 baris lagi.',
+          null
+        );
+      });
+
+      btnKirim.addEventListener('click', async function () {
+        const targetUrl = inputUrl.value.trim();
+        if (!targetUrl || targetUrl.indexOf('GANTI_DENGAN_DEPLOYMENT_ID_ANDA') !== -1) {
+          tampilkanStatus(
+            'warning',
+            'URL Web App belum diisi',
+            'Masukkan URL Web App Apps Script Anda terlebih dahulu (atau perbarui js/config.js).',
+            null
+          );
+          return;
+        }
+
+        const usia = parseInt(inputUsia.value, 10);
+        btnKirim.disabled = true;
+        btnKirim.textContent = 'Mengirim ke Apps Script...';
+
+        try {
+          const fingerprint = await ambilFingerprintHash();
+
+          // Contoh jawaban skala 12 item: Q9 & Q10 bernilai 2 (reverse menjadi 4)
+          // Rata-rata diharapkan = (4+3+4+3+4+3+4+3 + (6-2) + (6-2) + 4+3) / 12 = 43/12 = 3.58 (Sedang)
+          const payloadUji = {
+            consent: true,
+            usia: usia,
+            jenisKelamin: 'Perempuan',
+            jenjang: 'SMA / SMK / Sederajat',
+            frekuensi: 'Setiap hari',
+            durasi: '1–2 jam',
+            waktuPenggunaan: 'Malam',
+            tujuanUtama: 'Tugas sekolah / belajar',
+            topikKomunikasi: ['Pelajaran', 'Masalah pribadi'],
+            kepercayaanAI: 4,
+            jawabanSkala: [4, 3, 4, 3, 4, 3, 4, 3, 2, 2, 4, 3],
+            fingerprint: fingerprint
+          };
+
+          // Aturan CORS wajib: Content-Type text/plain;charset=utf-8 agar tidak memicu preflight
+          const response = await fetch(targetUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payloadUji)
+          });
+
+          const hasil = await response.json();
+
+          if (hasil.ok) {
+            tampilkanStatus(
+              'success',
+              'Berhasil menulis 1 baris ke Google Sheets!',
+              'ID: ' + hasil.id + ' | Skor server: ' + hasil.skor + ' | Kategori: ' + hasil.kategori,
+              hasil
+            );
+          } else if (hasil.duplicate) {
+            tampilkanStatus(
+              'warning',
+              'Deteksi Duplikat Bekerja',
+              hasil.error,
+              hasil
+            );
+          } else {
+            tampilkanStatus(
+              'danger',
+              'Server menolak kiriman',
+              hasil.error || 'Terjadi kesalahan validasi.',
+              hasil
+            );
+          }
+        } catch (err) {
+          tampilkanStatus(
+            'danger',
+            'Gagal terhubung ke Apps Script',
+            'Periksa URL Web App, izin akses deploy (Anyone), atau koneksi internet. Detail: ' + err.message,
+            null
+          );
+        } finally {
+          btnKirim.disabled = false;
+          btnKirim.textContent = 'Kirim 1 Baris Data Uji ke Google Sheets';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

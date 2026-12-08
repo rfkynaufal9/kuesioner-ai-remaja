@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hasil Kuesioner — Kuesioner AI Remaja</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <main id="main-content" class="container">
+    <section class="alert alert-success" role="status">
+      <strong>Terima kasih. Jawaban Anda telah tersimpan secara anonim.</strong>
+      <p style="margin-top: 0.35rem; margin-bottom: 0;">
+        Kode responden anonim Anda: <strong id="hasil-id">-</strong>
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="judul-hasil-skor">
+      <h1 id="judul-hasil-skor">Ringkasan Hasil Refleksi</h1>
+
+      <div class="score-hero">
+        <p class="text-muted" style="margin-bottom: 0.25rem;">Skor Ketergantungan Emosional terhadap AI</p>
+        <div id="hasil-skor" class="score-value">-</div>
+        <span id="hasil-kategori-badge" class="badge">-</span>
+
+        <div class="meter-wrap" aria-hidden="true">
+          <div class="meter-bar">
+            <div id="meter-marker" class="meter-marker" style="left: 50%;"></div>
+          </div>
+          <div class="meter-labels">
+            <span>1,0 (Rendah)</span>
+            <span>2,34 (Sedang)</span>
+            <span>3,67–5,0 (Tinggi)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="rekomendasi-box" class="info-box">
+        <h2 id="rekomendasi-judul">Rekomendasi untuk Kamu</h2>
+        <p id="rekomendasi-teks" style="margin-bottom: 0;"></p>
+      </div>
+
+      <div class="alert alert-warning" role="note">
+        <strong>Catatan Penting (Bukan Diagnosis):</strong>
+        Hasil ini hanyalah gambaran reflektif berdasarkan jawabanmu saat ini dan
+        <strong>BUKAN merupakan diagnosis medis atau psikologis</strong>.
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="judul-ringkasan-pola">
+      <h2 id="judul-ringkasan-pola">Ringkasan Pola Penggunaan AI Kamu</h2>
+      <div id="ringkasan-grid" class="summary-grid"></div>
+    </section>
+
+    <!-- Kotak informasi layanan konseling SELALU tampil untuk semua kategori -->
+    <section class="card counseling-card" aria-labelledby="judul-konseling">
+      <h2 id="judul-konseling">Butuh Teman Bicara atau Dukungan Profesional?</h2>
+      <p id="deskripsi-konseling" class="text-muted"></p>
+      <ul id="daftar-konseling" style="margin-bottom: 0;"></ul>
+    </section>
+
+    <div style="text-align: center; margin-top: 1rem;">
+      <a class="btn btn-secondary" href="index.html">Kembali ke Beranda</a>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/hasil.js"></script>
+</body>
+</html>

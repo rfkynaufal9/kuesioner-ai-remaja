@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isi Kuesioner — Pola Komunikasi &amp; Ketergantungan Emosional Remaja terhadap AI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <main id="main-content" class="container">
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span id="progress-label">Bagian 1 dari 3</span>
+        <span id="progress-subtitle">Data Demografis</span>
+      </div>
+      <div
+        id="progress-bar"
+        class="progress-track"
+        role="progressbar"
+        aria-label="Progres pengisian kuesioner"
+        aria-valuemin="1"
+        aria-valuemax="3"
+        aria-valuenow="1"
+        aria-valuetext="Bagian 1 dari 3: Data Demografis"
+      >
+        <div id="progress-fill" class="progress-fill" style="width: 33.33%;"></div>
+      </div>
+    </div>
+
+    <form id="form-kuesioner" novalidate>
+      <!-- BAGIAN 1: DEMOGRAFIS -->
+      <section id="step-1" class="card" aria-labelledby="judul-step-1">
+        <span class="badge">Bagian 1 dari 3</span>
+        <h1 id="judul-step-1">Data Demografis</h1>
+        <p class="text-muted">
+          Data ini hanya digunakan untuk melihat gambaran umum peserta penelitian secara anonim.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="input-usia">
+            Usia saat ini (tahun) <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <p class="field-hint">Isi angka antara <span id="hint-usia-min">10</span> sampai <span id="hint-usia-max">21</span> tahun.</p>
+          <input
+            id="input-usia"
+            name="usia"
+            class="form-control"
+            type="number"
+            inputmode="numeric"
+            min="10"
+            max="21"
+            step="1"
+            placeholder="Contoh: 16"
+            aria-describedby="err-usia"
+            required
+          >
+          <p id="err-usia" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Jenis kelamin <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-jenis-kelamin" class="option-list" aria-describedby="err-jenis-kelamin"></div>
+          <p id="err-jenis-kelamin" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Jenjang pendidikan saat ini <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-jenjang" class="option-list" aria-describedby="err-jenjang"></div>
+          <p id="err-jenjang" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="index.html">Kembali ke Beranda</a>
+          <button id="btn-next-1" class="btn btn-primary" type="button">Lanjut</button>
+        </div>
+      </section>
+
+      <!-- BAGIAN 2: POLA PENGGUNAAN AI -->
+      <section id="step-2" class="card" aria-labelledby="judul-step-2" hidden>
+        <span class="badge">Bagian 2 dari 3</span>
+        <h1 id="judul-step-2">Pola Penggunaan AI</h1>
+        <p class="text-muted">
+          Ceritakan kebiasaanmu saat menggunakan AI (seperti ChatGPT, Gemini, Character.AI, atau chatbot lainnya).
+        </p>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Seberapa sering kamu menggunakan AI? <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-frekuensi" class="option-list" aria-describedby="err-frekuensi"></div>
+          <p id="err-frekuensi" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Rata-rata durasi penggunaan AI per hari <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-durasi" class="option-grid-2" aria-describedby="err-durasi"></div>
+          <p id="err-durasi" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Waktu yang paling sering kamu gunakan untuk mengakses AI <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-waktu" class="option-grid-2" aria-describedby="err-waktu"></div>
+          <p id="err-waktu" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Tujuan utama menggunakan AI <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-tujuan" class="option-list" aria-describedby="err-tujuan"></div>
+          <p id="err-tujuan" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Topik komunikasi yang biasa dibahas dengan AI <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <p class="field-hint">Boleh pilih lebih dari satu topik.</p>
+          <div id="container-topik" class="option-grid-2" aria-describedby="err-topik"></div>
+          <p id="err-topik" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form-fieldset">
+          <legend class="fieldset-legend">
+            Seberapa besar tingkat kepercayaanmu pada respons/saran AI? <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div id="container-kepercayaan" class="scale-row" aria-describedby="err-kepercayaan"></div>
+          <div class="scale-anchors" aria-hidden="true">
+            <span>1 = Sangat tidak percaya</span>
+            <span>5 = Sangat percaya</span>
+          </div>
+          <p id="err-kepercayaan" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="btn-row">
+          <button id="btn-prev-2" class="btn btn-secondary" type="button">Kembali</button>
+          <button id="btn-next-2" class="btn btn-primary" type="button">Lanjut</button>
+        </div>
+      </section>
+
+      <!-- BAGIAN 3: SKALA KETERGANTUNGAN EMOSIONAL -->
+      <section id="step-3" class="card" aria-labelledby="judul-step-3" hidden>
+        <span class="badge">Bagian 3 dari 3</span>
+        <h1 id="judul-step-3">Pengalaman Emosional dengan AI</h1>
+        <p class="text-muted">
+          Pilih jawaban yang paling menggambarkan dirimu untuk setiap pernyataan berikut. Tidak ada jawaban benar atau salah.
+        </p>
+
+        <div id="container-skala"></div>
+
+        <div id="submit-feedback" class="alert alert-danger" role="alert" hidden>
+          <strong id="submit-feedback-title"></strong>
+          <p id="submit-feedback-msg" style="margin-top: 0.35rem; margin-bottom: 0;"></p>
+          <div id="submit-retry-wrap" style="margin-top: 0.75rem;" hidden>
+            <button id="btn-coba-lagi" class="btn btn-secondary" type="button">Coba Lagi</button>
+            <a class="btn btn-secondary" href="index.html">Kembali ke Beranda</a>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-prev-3" class="btn btn-secondary" type="button">Kembali</button>
+          <button id="btn-kirim" class="btn btn-primary" type="submit">Kirim Jawaban</button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/kuesioner.js"></script>
+</body>
+</html>

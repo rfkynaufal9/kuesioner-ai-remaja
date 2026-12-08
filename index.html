@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuesioner Penelitian — Pola Komunikasi &amp; Ketergantungan Emosional Remaja terhadap AI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <main id="main-content" class="container">
+    <article class="card">
+      <span class="badge">Survei Penelitian Ilmiah • Anonim</span>
+      <h1 id="judul-penelitian">
+        Perancangan Website Kuesioner dan Dashboard Analisis Pola Komunikasi serta Ketergantungan Emosional Remaja terhadap Kecerdasan Buatan
+      </h1>
+      <p class="text-muted">
+        Terima kasih sudah meluangkan waktu untuk berkunjung. Kuesioner ini bertujuan memahami
+        bagaimana remaja berinteraksi dengan kecerdasan buatan (AI seperti ChatGPT, Gemini, Character.AI,
+        dan sejenisnya) serta seberapa jauh peran AI dalam dukungan emosional sehari-hari.
+      </p>
+
+      <div class="info-box">
+        <h2>Informasi Singkat Penelitian</h2>
+        <ul>
+          <li><strong>Siapa yang boleh mengisi:</strong> Remaja berusia <strong>10–21 tahun</strong> (pelajar SMP, SMA/SMK, mahasiswa, atau sederajat) yang pernah atau sedang menggunakan AI.</li>
+          <li><strong>Estimasi waktu:</strong> Sekitar <strong id="estimasi-waktu">5–7 menit</strong> (terdiri dari 3 bagian singkat).</li>
+          <li><strong>Kerahasiaan &amp; anonimitas:</strong> Kami <strong>tidak mengumpulkan</strong> nama, NISN, nomor telepon, alamat rumah, akun media sosial, maupun alamat IP. Jawabanmu hanya diberi kode acak anonim (seperti <code>R001</code>) dan dianalisis secara gabungan untuk kepentingan akademik.</li>
+          <li><strong>Sifat partisipasi:</strong> Sukarela. Tidak ada jawaban benar atau salah, dan kamu bebas berhenti kapan saja sebelum menekan tombol kirim.</li>
+          <li><strong>Kontak peneliti:</strong> <span id="kontak-peneliti">Nama Peneliti (email.peneliti@contoh.ac.id)</span></li>
+        </ul>
+      </div>
+
+      <section class="consent-box" aria-labelledby="judul-consent">
+        <h2 id="judul-consent">Persetujuan Keikutsertaan (Informed Consent)</h2>
+        <p style="margin-bottom: 0.75rem;">
+          Dengan mencentang kotak di bawah ini, saya menyatakan bahwa:
+        </p>
+        <ul style="margin-bottom: 0.9rem;">
+          <li>Saya sudah membaca informasi di atas dan memahami tujuan penelitian ini.</li>
+          <li>Saya berusia antara 10–21 tahun dan bersedia mengisi secara sukarela tanpa paksaan.</li>
+          <li>Saya setuju jawaban anonim saya digunakan untuk analisis penelitian ilmiah.</li>
+        </ul>
+
+        <label class="consent-check" for="checkbox-consent">
+          <input id="checkbox-consent" type="checkbox">
+          <span>
+            <strong>Saya mengerti dan setuju untuk berpartisipasi dalam penelitian ini secara anonim.</strong>
+          </span>
+        </label>
+      </section>
+
+      <button id="btn-mulai" class="btn btn-primary btn-full" type="button" disabled>
+        Mulai Kuesioner
+      </button>
+      <p id="petunjuk-tombol" class="text-muted" style="text-align: center; margin-top: 0.65rem; margin-bottom: 0;">
+        Centang kotak persetujuan di atas terlebih dahulu untuk mengaktifkan tombol Mulai Kuesioner.
+      </p>
+    </article>
+
+    <p class="footer-note">
+      Privasi responden dijaga penuh • Tidak ada data pribadi yang disimpan
+    </p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      const CONSENT_KEY = 'kuesioner_ai_consent';
+      const elJudul = document.getElementById('judul-penelitian');
+      const elWaktu = document.getElementById('estimasi-waktu');
+      const elKontak = document.getElementById('kontak-peneliti');
+      const checkbox = document.getElementById('checkbox-consent');
+      const btnMulai = document.getElementById('btn-mulai');
+      const petunjuk = document.getElementById('petunjuk-tombol');
+
+      // Isi informasi dinamis dari config.js menggunakan textContent
+      if (typeof CONFIG !== 'undefined') {
+        elJudul.textContent = CONFIG.JUDUL_PENELITIAN;
+        elWaktu.textContent = CONFIG.ESTIMASI_WAKTU;
+        elKontak.textContent = CONFIG.KONTAK_PENELITI;
+      }
+
+      // Sinkronkan status checkbox dengan tombol Mulai Kuesioner
+      function perbaruiTombol() {
+        const setuju = checkbox.checked;
+        btnMulai.disabled = !setuju;
+        petunjuk.hidden = setuju;
+      }
+
+      // Pulihkan status jika pengguna baru kembali dari halaman kuesioner
+      if (sessionStorage.getItem(CONSENT_KEY) === 'true') {
+        checkbox.checked = true;
+      }
+      perbaruiTombol();
+
+      checkbox.addEventListener('change', function () {
+        if (checkbox.checked) {
+          sessionStorage.setItem(CONSENT_KEY, 'true');
+        } else {
+          sessionStorage.removeItem(CONSENT_KEY);
+        }
+        perbaruiTombol();
+      });
+
+      btnMulai.addEventListener('click', function () {
+        if (!checkbox.checked) return;
+        sessionStorage.setItem(CONSENT_KEY, 'true');
+        window.location.href = 'kuesioner.html';
+      });
+    })();
+  </script>
+</body>
+</html>
