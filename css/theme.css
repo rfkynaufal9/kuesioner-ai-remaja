@@ -1,0 +1,323 @@
+/* css/mindcare-theme.css
+ * Tema visual soft-lavender modern terinspirasi dari MindCare UI
+ * Diterapkan khusus untuk index.html, kuesioner.html, dan hasil.html
+ * tanpa mengubah isi, logika JS, maupun tampilan dashboard.html.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-page: #f5f2ff;
+  --bg-surface: rgba(255, 255, 255, 0.94);
+  --bg-accent-soft: #f3efff;
+  --bg-subtle: #f7f4ff;
+
+  --text-primary: #1e1b4b;
+  --text-secondary: #5b5878;
+  --text-inverse: #ffffff;
+
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-focus: rgba(124, 58, 237, 0.24);
+
+  --border-color: rgba(139, 92, 246, 0.16);
+  --border-strong: rgba(139, 92, 246, 0.32);
+
+  --success-text: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  --warning-text: #b45309;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+
+  --danger-text: #be123c;
+  --danger-bg: #fff1f2;
+  --danger-border: #fecdd3;
+
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+
+  --shadow-card: 0 14px 36px -10px rgba(109, 40, 217, 0.11), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 12% 12%, #ebe2ff 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, #e4d7ff 0%, transparent 42%),
+    linear-gradient(135deg, #f8f6ff 0%, #f2edff 50%, #faf8ff 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+}
+
+.container {
+  max-width: 760px;
+}
+
+.card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.75rem;
+}
+
+h1, h2, h3 {
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* Badge & Pills */
+.badge {
+  background: linear-gradient(135deg, #ede9fe, #f3e8ff);
+  color: #6d28d9;
+  border: 1px solid rgba(124, 58, 237, 0.18);
+  padding: 0.35rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.badge-warning {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+/* Tombol Utama & Sekunder */
+.btn {
+  border-radius: 16px;
+  font-weight: 700;
+  padding: 0.8rem 1.4rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -4px rgba(124, 58, 237, 0.42);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -4px rgba(109, 40, 217, 0.48);
+}
+
+.btn-primary:disabled {
+  background: #d8cef8;
+  color: #7c729c;
+  box-shadow: none;
+  opacity: 0.8;
+}
+
+.btn-secondary {
+  background: #f3efff;
+  color: #5b21b6;
+  border: 1px solid rgba(124, 58, 237, 0.2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ebe3ff;
+  border-color: rgba(124, 58, 237, 0.35);
+}
+
+/* Info Box & Informed Consent */
+.info-box {
+  background: #f8f5ff;
+  border: 1px solid rgba(139, 92, 246, 0.16);
+  border-radius: var(--radius-md);
+  padding: 1.2rem 1.35rem;
+}
+
+.consent-box {
+  background: linear-gradient(135deg, #f4efff 0%, #faf8ff 100%);
+  border: 1px solid rgba(124, 58, 237, 0.22);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.35rem;
+}
+
+.consent-check {
+  background: #ffffff;
+  border: 1.5px solid rgba(139, 92, 246, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.consent-check:hover,
+.consent-check:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+}
+
+.consent-check input {
+  accent-color: var(--accent);
+}
+
+/* Progress Bar (kuesioner.html) */
+.progress-wrap {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: 0 8px 22px -8px rgba(109, 40, 217, 0.12);
+  margin-bottom: 1.25rem;
+}
+
+.progress-header {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.progress-track {
+  height: 12px;
+  background-color: #ede9fe;
+  border-radius: 999px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #8b5cf6 0%, #6d28d9 100%);
+  border-radius: 999px;
+}
+
+/* Form Inputs & Options (kuesioner.html) */
+.form-control {
+  border: 1.5px solid rgba(139, 92, 246, 0.26);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.14);
+  outline: none;
+}
+
+.option-card,
+.likert-option {
+  border: 1.5px solid rgba(139, 92, 246, 0.18);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  transition: all 0.16s ease;
+}
+
+.option-card:hover,
+.likert-option:hover {
+  border-color: #a78bfa;
+  background: #faf8ff;
+}
+
+.option-card.is-selected,
+.option-card:has(input:checked),
+.likert-option.is-selected,
+.likert-option:has(input:checked) {
+  border-color: var(--accent);
+  background: #f3efff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+}
+
+.option-card input[type='radio'],
+.option-card input[type='checkbox'],
+.likert-option input {
+  accent-color: var(--accent);
+}
+
+.scale-pill {
+  border: 1.5px solid rgba(139, 92, 246, 0.22);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: #4c1d95;
+  transition: all 0.16s ease;
+}
+
+.scale-pill:hover {
+  border-color: #8b5cf6;
+  background: #f8f5ff;
+}
+
+.scale-pill.is-selected,
+.scale-pill:has(input:checked) {
+  background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
+}
+
+.likert-item {
+  background: #faf8ff;
+  border: 1px solid rgba(139, 92, 246, 0.16);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+}
+
+/* Halaman Hasil (hasil.html) */
+.alert {
+  border-radius: var(--radius-md);
+}
+
+.alert-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.08);
+}
+
+.score-hero {
+  background: linear-gradient(135deg, #f4efff 0%, #ebe3ff 100%);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1.25rem;
+}
+
+.score-value {
+  color: #6d28d9;
+  font-size: 2.65rem;
+  font-weight: 800;
+}
+
+.meter-marker {
+  border-color: #4c1d95;
+  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.35);
+}
+
+.summary-item {
+  background: #f7f4ff;
+  border: 1px solid rgba(139, 92, 246, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+.counseling-card {
+  border-left: 5px solid var(--accent);
+}
+
+.footer-note {
+  color: #6b678a;
+  font-weight: 500;
+}
+
+@media (max-width: 599px) {
+  .card {
+    padding: 1.25rem;
+    border-radius: 20px;
+  }
+}
