@@ -440,42 +440,67 @@ main.container:has(#hasil-skor) #judul-hasil-skor {
   margin-bottom: 0.5rem;
 }
 
-/* Lingkaran Skor Pastel Multi-Warna di Kartu Kiri */
+/* Wrapper skor rapi tanpa menabrak lingkaran */
 main.container:has(#hasil-skor) .score-hero {
-  width: 285px;
-  min-height: 285px;
-  margin: 1rem auto 1.25rem;
-  padding: 2rem 1.5rem;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.9);
+  width: 100%;
+  min-height: auto;
+  margin: 0.5rem 0 1.25rem;
+  padding: 1rem 0.75rem;
+  border-radius: 22px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
+  gap: 0.9rem;
+}
+
+main.container:has(#hasil-skor) .score-hero:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Teks judul skor rapi di atas lingkaran */
+main.container:has(#hasil-skor) .score-hero > p.text-muted {
+  margin: 0;
+  font-weight: 600;
+  color: #6b4f42;
+}
+
+/* Lingkaran Pastel Multi-Warna khusus untuk angka skor */
+main.container:has(#hasil-skor) #hasil-skor.score-value {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b2318;
+  font-size: 2.35rem;
+  font-weight: 800;
   background:
-    radial-gradient(circle at center, #ffffff 0%, #ffffff 48%, rgba(255,255,255,0.25) 60%, transparent 75%),
+    radial-gradient(circle at center, #ffffff 0%, #ffffff 54%, rgba(255, 255, 255, 0.25) 64%, transparent 76%),
     conic-gradient(from 20deg, #b8c99c, #f4a261, #d8b4f8, #f28482, #a97155, #b8c99c);
-  box-shadow: 0 14px 32px -10px rgba(120, 72, 52, 0.2);
+  box-shadow: 0 14px 32px -10px rgba(120, 72, 52, 0.22);
   animation: orbBreath 4.5s ease-in-out infinite;
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
 }
 
-main.container:has(#hasil-skor) .score-hero:hover {
+main.container:has(#hasil-skor) .score-hero:hover #hasil-skor.score-value {
   animation-play-state: paused;
-  transform: scale(1.04);
-  box-shadow: 0 20px 38px -10px rgba(120, 72, 52, 0.28);
+  transform: scale(1.05);
+  box-shadow: 0 20px 38px -10px rgba(120, 72, 52, 0.3);
 }
 
-main.container:has(#hasil-skor) .score-value {
-  color: #3b2318;
-  font-size: 2.35rem;
-  line-height: 1.1;
-}
-
+/* Meter bar rapi di bawah lingkaran */
 main.container:has(#hasil-skor) .meter-wrap {
-  width: 82%;
-  margin-top: 0.65rem;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 0.25rem;
 }
 
 /* Daftar Ringkasan Pola (Gaya General Breakdown dengan titik warna) */
