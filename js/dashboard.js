@@ -2,8 +2,7 @@
  * js/dashboard.js
  * Dashboard peneliti: autentikasi token ke endpoint stats Apps Script,
  * filter sisi klien tanpa request ulang ke server, 5 grafik Chart.js
- * dengan palet soft pastel bento-grid, tabel data anonim dengan pagination,
- * serta ekspor CSV.
+ * (termasuk Variable-Radius Pie Infographic), tabel data anonim, & ekspor CSV.
  */
 
 (function () {
@@ -14,7 +13,6 @@
   let filteredRecords = [];
   let currentPage = 1;
 
-  // Referensi instance Chart.js agar bisa di-destroy/update rapi saat filter berubah
   const charts = {
     tujuan: null,
     frekuensi: null,
@@ -57,12 +55,133 @@
   const btnNextPage = document.getElementById('btn-next-page');
   const btnExportCsv = document.getElementById('btn-export-csv');
 
-  // Urutan skala numerik frekuensi untuk scatter plot & regresi linear
   const FREKUENSI_NUMERIC = {
     'Jarang': 1,
     'Seminggu sekali': 2,
     'Beberapa kali seminggu': 3,
     'Setiap hari': 4
+  };
+
+  /**
+   * Plugin Kustom Chart.js: Membuat Donut/Pie Infographic bertingkat
+   * (radius berbeda tiap irisan, cincin bayangan dalam, lingkaran putih pusat,
+   * serta persentase & label langsung di dalam segmen).
+   */
+  const steppedDonutInfographic = {
+    id: 'steppedDonutInfographic',
+    beforeDatasetDraw: function (chart, args) {
+      const opts = chart.options.plugins.steppedDonutInfographic;
+      if (!opts || !opts.enabled) return;
+
+      const meta = args.meta;
+      const data = chart.data.datasets[0].data || [];
+      const total = data.reduce(function (acc, v) { return acc + (Number(v) || 0); }, 0);
+      if (!meta || !meta.data || meta.data.length === 0) return;
+
+      const maxOuter = meta.data[0].outerRadius;
+      const innerR = maxOuter * 0.36;
+
+      // Urutkan indeks berdasarkan nilai terbesar -> radius terluar (undakan proporsional)
+      const ranked = data
+        .map(function (val, idx) { return { val: Number(val) || 0, idx: idx }; })
+        .sort(function (a, b) { return b.val - a.val; });
+
+      const stepDrop = Math.min(13, (maxOuter * 0.32) / Math.max(1, data.length));
+      const radiusByIdx = {};
+
+      ranked.forEach(function (item, rankPos) {
+        radiusByIdx[item.idx] = total === 0
+          ? maxOuter * 0.85
+          : Math.max(innerR + 28, maxOuter - rankPos * stepDrop);
+      });
+
+      meta.data.forEach(function (arc, idx) {
+        arc.innerRadius = innerR;
+        arc.outerRadius = radiusByIdx[idx];
+      });
+    },
+    afterDatasetsDraw: function (chart) {
+      const opts = chart.options.plugins.steppedDonutInfographic;
+      if (!opts || !opts.enabled) return;
+
+      const ctx = chart.ctx;
+      const meta = chart.getDatasetMeta(0);
+      const data = chart.data.datasets[0].data || [];
+      const labels = chart.data.labels || [];
+      const total = data.reduce(function (acc, v) { return acc + (Number(v) || 0); }, 0);
+
+      if (!meta || !meta.data || meta.data.length === 0) return;
+
+      const centerX = meta.data[0].x;
+      const centerY = meta.data[0].y;
+      const innerR = meta.data[0].innerRadius;
+
+      ctx.save();
+
+      // 1. Tulis Persentase & Nama Singkat di Dalam Tiap Segmen
+      if (total > 0) {
+        meta.data.forEach(function (arc, idx) {
+          const val = Number(data[idx]) || 0;
+          const pct = Math.round((val / total) * 100);
+          if (pct < 5) return;
+
+          const midAngle = (arc.startAngle + arc.endAngle) / 2;
+          const midR = arc.innerRadius + (arc.outerRadius - arc.innerRadius) * 0.56;
+          const tx = centerX + Math.cos(midAngle) * midR;
+          const ty = centerY + Math.sin(midAngle) * midR;
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+
+          ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(pct + '%', tx, ty - (pct >= 12 ? 7 : 0));
+
+          if (pct >= 12 && labels[idx]) {
+            const shortLabel = String(labels[idx]).split(' ')[0].toUpperCase();
+            ctx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.fillText(shortLabel, tx, ty + 9);
+          }
+        });
+      }
+
+      // 2. Cincin Bayangan Dalam
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, innerR + 6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.fill();
+
+      // 3. Lingkaran Pusat Putih dengan Gradasi Halus
+      const centerGrad = ctx.createRadialGradient(
+        centerX - innerR * 0.2,
+        centerY - innerR * 0.2,
+        4,
+        centerX,
+        centerY,
+        innerR
+      );
+      centerGrad.addColorStop(0, '#ffffff');
+      centerGrad.addColorStop(1, '#f1f5f9');
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, innerR - 1, 0, Math.PI * 2);
+      ctx.fillStyle = centerGrad;
+      ctx.fill();
+
+      // 4. Teks Tengah Infografis
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(opts.centerTitle || String(total), centerX, centerY - 7);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText((opts.centerSub || 'RESPONDEN').toUpperCase(), centerX, centerY + 11);
+
+      ctx.restore();
+    }
   };
 
   function formatAngkaId(val, minDec, maxDec) {
@@ -95,9 +214,6 @@
     loginError.hidden = true;
   }
 
-  /**
-   * Mengambil data anonim dari endpoint GET ?action=stats&token=...
-   */
   async function ambilStatsDariServer(token) {
     const url =
       CONFIG.APPS_SCRIPT_URL +
@@ -111,9 +227,6 @@
     return response.json();
   }
 
-  /**
-   * Mengisi dropdown filter berdasarkan opsi di config.js dan nilai aktual dataset.
-   */
   function isiOpsiFilter() {
     function populateSelect(selectEl, opsiDasar, fieldKey, labelSemua) {
       const nilaiSebelumnya = selectEl.value;
@@ -146,9 +259,6 @@
     populateSelect(filterTujuan, CONFIG.OPSI_TUJUAN_UTAMA, 'tujuanUtama', 'Semua Tujuan');
   }
 
-  /**
-   * Menerapkan filter sisi klien dan menggambar ulang KPI, grafik, serta tabel.
-   */
   function terapkanFilter() {
     const jk = filterJK.value;
     const usiaRange = filterUsia.value;
@@ -175,10 +285,6 @@
     renderTabel();
   }
 
-  /**
-   * Menghitung dan memperbarui KPI utama, segmented progress, kartu gradasi,
-   * 4 mini KPI, dan 3 Top Insights dinamis.
-   */
   function perbaruiKPI() {
     const total = filteredRecords.length;
     kpiTotalEl.textContent = String(total);
@@ -265,7 +371,6 @@
     kpiTinggiEl.textContent = formatAngkaId(persenTinggi, 1, 1) + '%';
     kpiTinggiSubEl.textContent = jmlTinggi + ' dari ' + total + ' responden';
 
-    // Update Segmented Progress
     if (barRendah) barRendah.style.width = persenRendah + '%';
     if (barSedang) barSedang.style.width = persenSedang + '%';
     if (barTinggi) barTinggi.style.width = persenTinggi + '%';
@@ -273,19 +378,16 @@
     if (pctSedangEl) pctSedangEl.textContent = Math.round(persenSedang) + '% (' + jmlSedang + ')';
     if (pctTinggiEl) pctTinggiEl.textContent = Math.round(persenTinggi) + '% (' + jmlTinggi + ')';
 
-    // Update Tick Bars pada Kartu Gradasi
     if (rataPctLabel) rataPctLabel.textContent = Math.round(persenSkala) + '% dari skala maks';
     if (rataTickFill) rataTickFill.style.width = persenSkala + '%';
     if (tinggiTickFill) tinggiTickFill.style.width = persenTinggi + '%';
 
-    // Update 4 Mini KPI
     const topTujuanEntry = Object.entries(countTujuan).sort((a, b) => b[1] - a[1])[0];
     if (miniHarian) miniHarian.textContent = Math.round((jmlHarian / total) * 100) + '%';
     if (miniUsia) miniUsia.textContent = formatAngkaId(sumUsia / total, 1, 1) + ' th';
     if (miniPercaya) miniPercaya.textContent = formatAngkaId(sumPercaya / total, 1, 1) + '/5';
     if (miniTopTujuan) miniTopTujuan.textContent = topTujuanEntry ? topTujuanEntry[0] : '-';
 
-    // Update 3 Top Insights
     const topTopikEntry = Object.entries(countTopik).sort((a, b) => b[1] - a[1])[0];
     const topJenjangEntry = Object.entries(countJenjang).sort((a, b) => b[1] - a[1])[0];
 
@@ -328,6 +430,41 @@
     };
   }
 
+  /**
+   * Merender legenda pill kustom di bawah donut infographic
+   */
+  function renderInfographicLegend(containerId, labels, counts, colors) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.textContent = '';
+
+    const total = counts.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+
+    labels.forEach(function (lbl, idx) {
+      const val = Number(counts[idx]) || 0;
+      const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+
+      const pill = document.createElement('span');
+      pill.className = 'info-pill';
+
+      const dot = document.createElement('span');
+      dot.className = 'info-pill-dot';
+      dot.style.backgroundColor = colors[idx % colors.length];
+
+      const text = document.createElement('span');
+      text.textContent = lbl;
+
+      const pctSpan = document.createElement('span');
+      pctSpan.className = 'info-pill-pct';
+      pctSpan.textContent = pct + '%';
+
+      pill.appendChild(dot);
+      pill.appendChild(text);
+      pill.appendChild(pctSpan);
+      container.appendChild(pill);
+    });
+  }
+
   function destroyChart(key) {
     if (charts[key]) {
       charts[key].destroy();
@@ -340,8 +477,6 @@
    */
   function perbaruiSemuaGrafik() {
     if (typeof Chart === 'undefined') return;
-
-    const pastelPalette = ['#38bdf8', '#f472b6', '#fb923c', '#a855f7', '#34d399', '#60a5fa', '#c084fc', '#f87171'];
 
     // 1. Bar Chart Gradasi Pastel: Tujuan Penggunaan AI
     const dataTujuan = hitungFrekuensiPeta(filteredRecords, 'tujuanUtama', CONFIG.OPSI_TUJUAN_UTAMA);
@@ -394,31 +529,70 @@
       }
     });
 
-    // 2. Donut Chart: Frekuensi Penggunaan AI
+    // 2. Variable-Radius Pie Infographic: Frekuensi Penggunaan AI
     const dataFrek = hitungFrekuensiPeta(filteredRecords, 'frekuensi', CONFIG.OPSI_FREKUENSI);
     destroyChart('frekuensi');
-    charts.frekuensi = new Chart(document.getElementById('chart-frekuensi'), {
+    const ctxFrek = document.getElementById('chart-frekuensi').getContext('2d');
+    const frekPalettePairs = [
+      ['#ec4899', '#db2777'],
+      ['#fb923c', '#ea580c'],
+      ['#facc15', '#eab308'],
+      ['#2dd4bf', '#0d9488'],
+      ['#818cf8', '#6366f1']
+    ];
+    const frekGradients = dataFrek.labels.map(function (_, idx) {
+      const g = ctxFrek.createLinearGradient(0, 0, 280, 280);
+      const p = frekPalettePairs[idx % frekPalettePairs.length];
+      g.addColorStop(0, p[0]);
+      g.addColorStop(1, p[1]);
+      return g;
+    });
+    const frekSolidColors = dataFrek.labels.map(function (_, idx) {
+      return frekPalettePairs[idx % frekPalettePairs.length][0];
+    });
+
+    charts.frekuensi = new Chart(ctxFrek, {
       type: 'doughnut',
+      plugins: [steppedDonutInfographic],
       data: {
         labels: dataFrek.labels,
         datasets: [
           {
             data: dataFrek.counts,
-            backgroundColor: pastelPalette.slice(0, dataFrek.labels.length),
-            borderWidth: 2,
-            borderColor: '#ffffff'
+            backgroundColor: frekGradients,
+            borderWidth: 0,
+            hoverOffset: 6
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '64%',
-        plugins: { legend: { position: 'bottom' } }
+        rotation: -45,
+        layout: { padding: 10 },
+        plugins: {
+          legend: { display: false },
+          steppedDonutInfographic: {
+            enabled: true,
+            centerTitle: String(filteredRecords.length),
+            centerSub: 'FREKUENSI AI'
+          },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const val = Number(ctx.raw) || 0;
+                const tot = filteredRecords.length || 1;
+                const pct = Math.round((val / tot) * 100);
+                return ' ' + ctx.label + ': ' + val + ' responden (' + pct + '%)';
+              }
+            }
+          }
+        }
       }
     });
+    renderInfographicLegend('legend-frekuensi', dataFrek.labels, dataFrek.counts, frekSolidColors);
 
-    // 3. Horizontal Bar Chart: Topik Komunikasi (pecah nilai dipisah koma)
+    // 3. Horizontal Bar Chart: Topik Komunikasi
     const petaTopik = {};
     filteredRecords.forEach(function (r) {
       const raw = String(r.topikKomunikasi || '');
@@ -460,30 +634,64 @@
       }
     });
 
-    // 4. Donut Chart: Kategori Ketergantungan
+    // 4. Variable-Radius Pie Infographic: Kategori Ketergantungan Emosional
     const urutanKat = ['Rendah', 'Sedang', 'Tinggi'];
     const dataKat = hitungFrekuensiPeta(filteredRecords, 'kategori', urutanKat);
     destroyChart('kategori');
-    charts.kategori = new Chart(document.getElementById('chart-kategori'), {
+    const ctxKat = document.getElementById('chart-kategori').getContext('2d');
+    const katPalettePairs = [
+      ['#2dd4bf', '#0d9488'], // Rendah (Teal Mint)
+      ['#facc15', '#f59e0b'], // Sedang (Kuning Amber)
+      ['#ec4899', '#e11d48']  // Tinggi (Pink Magenta)
+    ];
+    const katGradients = katPalettePairs.map(function (p) {
+      const g = ctxKat.createLinearGradient(0, 0, 280, 280);
+      g.addColorStop(0, p[0]);
+      g.addColorStop(1, p[1]);
+      return g;
+    });
+    const katSolidColors = katPalettePairs.map(function (p) { return p[0]; });
+
+    charts.kategori = new Chart(ctxKat, {
       type: 'doughnut',
+      plugins: [steppedDonutInfographic],
       data: {
         labels: dataKat.labels,
         datasets: [
           {
             data: dataKat.counts,
-            backgroundColor: ['#34d399', '#fbbf24', '#f472b6'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
+            backgroundColor: katGradients,
+            borderWidth: 0,
+            hoverOffset: 6
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '64%',
-        plugins: { legend: { position: 'bottom' } }
+        rotation: -35,
+        layout: { padding: 10 },
+        plugins: {
+          legend: { display: false },
+          steppedDonutInfographic: {
+            enabled: true,
+            centerTitle: String(filteredRecords.length),
+            centerSub: 'KATEGORI'
+          },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const val = Number(ctx.raw) || 0;
+                const tot = filteredRecords.length || 1;
+                const pct = Math.round((val / tot) * 100);
+                return ' ' + ctx.label + ': ' + val + ' responden (' + pct + '%)';
+              }
+            }
+          }
+        }
       }
     });
+    renderInfographicLegend('legend-kategori', dataKat.labels, dataKat.counts, katSolidColors);
 
     // 5. Scatter Plot: Frekuensi (1..4) vs Skor (1..5) + Regresi Linear Sederhana
     const scatterPoints = [];
@@ -493,7 +701,6 @@
       const xBase = FREKUENSI_NUMERIC[r.frekuensi];
       const yVal = Number(r.skor);
       if (xBase && !isNaN(yVal)) {
-        // Jitter deterministik kecil untuk keterbacaan visual tanpa mengubah hitungan regresi asli
         const jitter = (((idx % 7) - 3) * 0.035);
         scatterPoints.push({
           x: xBase + jitter,
@@ -624,9 +831,6 @@
     });
   }
 
-  /**
-   * Merender tabel data anonim dengan pagination menggunakan textContent (anti-XSS).
-   */
   function renderTabel() {
     tableBody.textContent = '';
 
@@ -688,16 +892,11 @@
     btnNextPage.disabled = currentPage >= totalPages;
   }
 
-  /**
-   * Mengekspor data terfilter ke file CSV (tanpa fingerprint),
-   * lengkap dengan kolom Q1-Q12 dan proteksi formula injection.
-   */
   function unduhCsv() {
     if (filteredRecords.length === 0) return;
 
     function amanCsv(val) {
       let str = String(val === null || val === undefined ? '' : val);
-      // Cegah CSV formula injection pada Excel
       if (/^[=+\-@\t\r]/.test(str)) {
         str = "'" + str;
       }
@@ -746,7 +945,6 @@
       lines.push(row.map(amanCsv).join(','));
     });
 
-    // Tambahkan BOM UTF-8 agar karakter Indonesia terbaca rapi di Excel
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
       type: 'text/csv;charset=utf-8;'
     });
@@ -762,9 +960,6 @@
     URL.revokeObjectURL(url);
   }
 
-  /**
-   * Memuat data dashboard dari server dan merender tampilan.
-   */
   async function muatDashboard(token, dariLogin) {
     if (dariLogin) {
       btnLogin.disabled = true;
@@ -786,7 +981,6 @@
         if (dariLogin) {
           tampilkanErrorLogin(msg);
         } else {
-          // Jika sesi token menjadi tidak valid saat refresh, kembali ke login
           activeToken = '';
           dashboardSection.hidden = true;
           loginSection.hidden = false;
@@ -839,7 +1033,6 @@
     }
   }
 
-  // Event Listeners
   formLogin.addEventListener('submit', function (e) {
     e.preventDefault();
     const token = inputToken.value.trim();

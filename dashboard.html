@@ -94,7 +94,7 @@
           <h1 id="judul-dashboard" class="hero-title">Analisis Ketergantungan AI</h1>
           <p class="hero-subtitle">Pola komunikasi &amp; keterikatan emosional remaja (10–21 tahun).</p>
 
-          <!-- Metric Besar (Seperti 427 Total Responses di referensi) -->
+          <!-- Metric Besar -->
           <div class="big-metric-row">
             <div id="kpi-total" class="big-metric-number">0</div>
             <div class="big-metric-meta">
@@ -103,7 +103,7 @@
             </div>
           </div>
 
-          <!-- Distribusi Kategori (Seperti Testing Progress di referensi) -->
+          <!-- Distribusi Kategori -->
           <h2 class="section-heading-sm">Distribusi Kategori Ketergantungan</h2>
           <div class="progress-segments">
             <div class="seg-item seg-rendah">
@@ -126,7 +126,7 @@
             </div>
           </div>
 
-          <!-- Dua Kartu Sorotan Gradasi Pastel (Seperti Recent Surveys di referensi) -->
+          <!-- Dua Kartu Sorotan Gradasi Pastel -->
           <div class="section-heading-sm">
             <span>Sorotan Metrik Utama</span>
             <span style="font-size: 0.78rem; color: var(--db-muted); font-weight: 500;">Skala 1,00 – 5,00</span>
@@ -208,7 +208,7 @@
             </div>
           </div>
 
-          <!-- 4 Kartu Mini KPI (Seperti Completion Rate, Participants, Avg Time, Satisfaction di referensi) -->
+          <!-- 4 Kartu Mini KPI -->
           <div class="mini-kpi-grid">
             <div class="mini-kpi-card">
               <div class="mini-kpi-top"><span>◎</span><span>↗</span></div>
@@ -236,7 +236,7 @@
             </div>
           </div>
 
-          <!-- Grafik Utama: Tujuan Penggunaan AI (Batang Gradasi Pastel seperti Survey Response Overview) -->
+          <!-- Grafik Utama: Tujuan Penggunaan AI -->
           <article class="bento-card">
             <div class="bento-card-header">
               <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -252,7 +252,7 @@
             </div>
           </article>
 
-          <!-- Top Insights Dinamis (Seperti kartu Top Insights di kanan bawah referensi) -->
+          <!-- Top Insights Dinamis -->
           <article id="sec-insights" class="bento-card" style="margin-bottom: 0;">
             <div class="bento-card-header">
               <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -303,9 +303,10 @@
               <p class="bento-card-sub">Proporsi seberapa sering responden berinteraksi dengan AI</p>
             </div>
           </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chart-frekuensi" aria-label="Grafik donat frekuensi penggunaan AI"></canvas>
+          <div class="infographic-box">
+            <canvas id="chart-frekuensi" aria-label="Infografis donat frekuensi penggunaan AI"></canvas>
           </div>
+          <div id="legend-frekuensi" class="infographic-legend"></div>
         </article>
 
         <article class="bento-card" style="margin-bottom: 0;">
@@ -315,9 +316,10 @@
               <p class="bento-card-sub">Proporsi kategori Rendah, Sedang, dan Tinggi</p>
             </div>
           </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="chart-kategori" aria-label="Grafik donat kategori ketergantungan"></canvas>
+          <div class="infographic-box">
+            <canvas id="chart-kategori" aria-label="Infografis donat kategori ketergantungan"></canvas>
           </div>
+          <div id="legend-kategori" class="infographic-legend"></div>
         </article>
 
         <article class="bento-card" style="margin-bottom: 0;">

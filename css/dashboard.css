@@ -287,7 +287,7 @@ body.dash-body {
     background: #f3f4f6;
 }
 
-/* Bento Hero Grid (Kiri: Judul, Hero KPI, Progress, Kartu Gradasi | Kanan: 4 Mini KPI, Grafik Utama, Top Insights) */
+/* Bento Hero Grid */
 .bento-hero-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -357,7 +357,7 @@ body.dash-body {
     color: #16a34a;
 }
 
-/* Segmented Progress (Distribusi Kategori seperti Testing Progress di referensi) */
+/* Segmented Progress */
 .section-heading-sm {
     font-size: 1.05rem;
     font-weight: 700;
@@ -438,7 +438,7 @@ body.dash-body {
     font-weight: 500;
 }
 
-/* Dua Kartu Sorotan Gradasi Pastel (Seperti Recent Surveys di referensi) */
+/* Dua Kartu Sorotan Gradasi Pastel */
 .gradient-cards-row {
     display: grid;
     grid-template-columns: 1fr;
@@ -566,7 +566,7 @@ body.dash-body {
             transparent 7px);
 }
 
-/* Kolom Kanan Hero: Bar Filter Cepat + 4 Mini KPI + Grafik Utama + Top Insights */
+/* Kolom Kanan Hero */
 .filter-bar-card {
     background: var(--db-surface);
     border: 1px solid var(--db-border);
@@ -700,7 +700,7 @@ body.dash-body {
     height: 240px;
 }
 
-/* Top Insights List (Seperti bagian kanan bawah referensi) */
+/* Top Insights List */
 .insights-list {
     display: flex;
     flex-direction: column;
@@ -761,7 +761,7 @@ body.dash-body {
     color: var(--pastel-purple-text);
 }
 
-/* Grid Grafik Lanjutan (3 Grafik Bawah) */
+/* Grid Grafik Lanjutan */
 .secondary-charts-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -777,6 +777,49 @@ body.dash-body {
     .bento-span-2 {
         grid-column: span 2;
     }
+}
+
+/* Pie / Donut Infographic Bertingkat (Variable Radius Donut) */
+.infographic-box {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.infographic-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+}
+
+.info-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--db-border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--db-text);
+}
+
+.info-pill-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.info-pill-pct {
+    color: var(--db-muted);
+    font-weight: 700;
 }
 
 /* Tabel Data Anonim Modern */
