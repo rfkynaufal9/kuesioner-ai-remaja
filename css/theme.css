@@ -343,6 +343,7 @@ h1, h2, h3 {
 }
 
 /* Latar gradasi hangat terracotta-cream seperti gambar referensi */
+
 body:has(#hasil-skor) {
   background:
     radial-gradient(circle at 8% 12%, #a8644c 0%, transparent 42%),
