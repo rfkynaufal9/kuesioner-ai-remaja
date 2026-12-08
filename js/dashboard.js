@@ -1,8 +1,9 @@
 /**
  * js/dashboard.js
  * Dashboard peneliti: autentikasi token ke endpoint stats Apps Script,
- * filter sisi klien tanpa request ulang ke server, 5 grafik Chart.js,
- * tabel data anonim dengan pagination, serta ekspor CSV.
+ * filter sisi klien tanpa request ulang ke server, 5 grafik Chart.js
+ * dengan palet soft pastel bento-grid, tabel data anonim dengan pagination,
+ * serta ekspor CSV.
  */
 
 (function () {
@@ -114,13 +115,13 @@
    * Mengisi dropdown filter berdasarkan opsi di config.js dan nilai aktual dataset.
    */
   function isiOpsiFilter() {
-    function populateSelect(selectEl, opsiDasar, fieldKey) {
+    function populateSelect(selectEl, opsiDasar, fieldKey, labelSemua) {
       const nilaiSebelumnya = selectEl.value;
       selectEl.textContent = '';
 
       const optAll = document.createElement('option');
       optAll.value = 'ALL';
-      optAll.textContent = 'Semua';
+      optAll.textContent = labelSemua || 'Semua';
       selectEl.appendChild(optAll);
 
       const unik = new Set(opsiDasar || []);
@@ -140,9 +141,9 @@
       }
     }
 
-    populateSelect(filterJK, CONFIG.OPSI_JENIS_KELAMIN, 'jenisKelamin');
-    populateSelect(filterFrekuensi, CONFIG.OPSI_FREKUENSI, 'frekuensi');
-    populateSelect(filterTujuan, CONFIG.OPSI_TUJUAN_UTAMA, 'tujuanUtama');
+    populateSelect(filterJK, CONFIG.OPSI_JENIS_KELAMIN, 'jenisKelamin', 'Semua Gender');
+    populateSelect(filterFrekuensi, CONFIG.OPSI_FREKUENSI, 'frekuensi', 'Semua Frekuensi');
+    populateSelect(filterTujuan, CONFIG.OPSI_TUJUAN_UTAMA, 'tujuanUtama', 'Semua Tujuan');
   }
 
   /**
@@ -175,7 +176,8 @@
   }
 
   /**
-   * Menghitung dan memperbarui 3 KPI utama.
+   * Menghitung dan memperbarui KPI utama, segmented progress, kartu gradasi,
+   * 4 mini KPI, dan 3 Top Insights dinamis.
    */
   function perbaruiKPI() {
     const total = filteredRecords.length;
@@ -185,27 +187,128 @@
         ? 'Dari seluruh data masuk'
         : 'Terfilter dari ' + allRecords.length + ' total data';
 
+    const barRendah = document.getElementById('bar-rendah');
+    const barSedang = document.getElementById('bar-sedang');
+    const barTinggi = document.getElementById('bar-tinggi');
+    const pctRendahEl = document.getElementById('pct-rendah');
+    const pctSedangEl = document.getElementById('pct-sedang');
+    const pctTinggiEl = document.getElementById('pct-tinggi');
+
+    const rataPctLabel = document.getElementById('rata-pct-label');
+    const rataTickFill = document.getElementById('rata-tick-fill');
+    const tinggiTickFill = document.getElementById('tinggi-tick-fill');
+
+    const miniHarian = document.getElementById('mini-harian');
+    const miniUsia = document.getElementById('mini-usia');
+    const miniPercaya = document.getElementById('mini-percaya');
+    const miniTopTujuan = document.getElementById('mini-top-tujuan');
+
     if (total === 0) {
       kpiRataEl.textContent = '0,00';
       kpiTinggiEl.textContent = '0%';
       kpiTinggiSubEl.textContent = '0 responden';
+      if (barRendah) barRendah.style.width = '0%';
+      if (barSedang) barSedang.style.width = '0%';
+      if (barTinggi) barTinggi.style.width = '0%';
+      if (pctRendahEl) pctRendahEl.textContent = '0% (0)';
+      if (pctSedangEl) pctSedangEl.textContent = '0% (0)';
+      if (pctTinggiEl) pctTinggiEl.textContent = '0% (0)';
+      if (rataPctLabel) rataPctLabel.textContent = '0% dari skala maks';
+      if (rataTickFill) rataTickFill.style.width = '0%';
+      if (tinggiTickFill) tinggiTickFill.style.width = '0%';
+      if (miniHarian) miniHarian.textContent = '0%';
+      if (miniUsia) miniUsia.textContent = '0 th';
+      if (miniPercaya) miniPercaya.textContent = '0,0/5';
+      if (miniTopTujuan) miniTopTujuan.textContent = '-';
       return;
     }
 
     let sumSkor = 0;
-    let jumlahTinggi = 0;
+    let sumUsia = 0;
+    let sumPercaya = 0;
+    let jmlRendah = 0;
+    let jmlSedang = 0;
+    let jmlTinggi = 0;
+    let jmlHarian = 0;
+
+    const countTujuan = {};
+    const countTopik = {};
+    const countJenjang = {};
 
     filteredRecords.forEach(function (r) {
       sumSkor += Number(r.skor) || 0;
-      if (r.kategori === 'Tinggi') jumlahTinggi++;
+      sumUsia += Number(r.usia) || 0;
+      sumPercaya += Number(r.kepercayaanAI) || 0;
+
+      if (r.kategori === 'Rendah') jmlRendah++;
+      else if (r.kategori === 'Sedang') jmlSedang++;
+      else if (r.kategori === 'Tinggi') jmlTinggi++;
+
+      if (r.frekuensi === 'Setiap hari') jmlHarian++;
+
+      if (r.tujuanUtama) countTujuan[r.tujuanUtama] = (countTujuan[r.tujuanUtama] || 0) + 1;
+      if (r.jenjang) countJenjang[r.jenjang] = (countJenjang[r.jenjang] || 0) + 1;
+
+      String(r.topikKomunikasi || '').split(',').forEach(function (t) {
+        const clean = t.trim();
+        if (clean) countTopik[clean] = (countTopik[clean] || 0) + 1;
+      });
     });
 
     const rata = sumSkor / total;
-    const persenTinggi = (jumlahTinggi / total) * 100;
+    const persenTinggi = (jmlTinggi / total) * 100;
+    const persenSedang = (jmlSedang / total) * 100;
+    const persenRendah = (jmlRendah / total) * 100;
+    const persenSkala = Math.min(100, Math.max(0, ((rata - 1) / 4) * 100));
 
     kpiRataEl.textContent = formatAngkaId(rata, 2, 2);
     kpiTinggiEl.textContent = formatAngkaId(persenTinggi, 1, 1) + '%';
-    kpiTinggiSubEl.textContent = jumlahTinggi + ' dari ' + total + ' responden';
+    kpiTinggiSubEl.textContent = jmlTinggi + ' dari ' + total + ' responden';
+
+    // Update Segmented Progress
+    if (barRendah) barRendah.style.width = persenRendah + '%';
+    if (barSedang) barSedang.style.width = persenSedang + '%';
+    if (barTinggi) barTinggi.style.width = persenTinggi + '%';
+    if (pctRendahEl) pctRendahEl.textContent = Math.round(persenRendah) + '% (' + jmlRendah + ')';
+    if (pctSedangEl) pctSedangEl.textContent = Math.round(persenSedang) + '% (' + jmlSedang + ')';
+    if (pctTinggiEl) pctTinggiEl.textContent = Math.round(persenTinggi) + '% (' + jmlTinggi + ')';
+
+    // Update Tick Bars pada Kartu Gradasi
+    if (rataPctLabel) rataPctLabel.textContent = Math.round(persenSkala) + '% dari skala maks';
+    if (rataTickFill) rataTickFill.style.width = persenSkala + '%';
+    if (tinggiTickFill) tinggiTickFill.style.width = persenTinggi + '%';
+
+    // Update 4 Mini KPI
+    const topTujuanEntry = Object.entries(countTujuan).sort((a, b) => b[1] - a[1])[0];
+    if (miniHarian) miniHarian.textContent = Math.round((jmlHarian / total) * 100) + '%';
+    if (miniUsia) miniUsia.textContent = formatAngkaId(sumUsia / total, 1, 1) + ' th';
+    if (miniPercaya) miniPercaya.textContent = formatAngkaId(sumPercaya / total, 1, 1) + '/5';
+    if (miniTopTujuan) miniTopTujuan.textContent = topTujuanEntry ? topTujuanEntry[0] : '-';
+
+    // Update 3 Top Insights
+    const topTopikEntry = Object.entries(countTopik).sort((a, b) => b[1] - a[1])[0];
+    const topJenjangEntry = Object.entries(countJenjang).sort((a, b) => b[1] - a[1])[0];
+
+    const i1Text = document.getElementById('insight-1-text');
+    const i1Badge = document.getElementById('insight-1-badge');
+    if (i1Text && i1Badge && topTopikEntry) {
+      i1Text.textContent = 'Topik dominan: ' + topTopikEntry[0];
+      i1Badge.textContent = Math.round((topTopikEntry[1] / total) * 100) + '% Memilih';
+    }
+
+    const i2Text = document.getElementById('insight-2-text');
+    const i2Badge = document.getElementById('insight-2-badge');
+    if (i2Text && i2Badge) {
+      i2Text.textContent = jmlHarian + ' dari ' + total + ' remaja berinteraksi dengan AI setiap hari';
+      i2Badge.textContent = Math.round((jmlHarian / total) * 100) + '% Harian';
+    }
+
+    const i3Text = document.getElementById('insight-3-text');
+    const i3Badge = document.getElementById('insight-3-badge');
+    if (i3Text && i3Badge && topJenjangEntry) {
+      i3Text.textContent = 'Kelompok jenjang terbanyak berasal dari ' + topJenjangEntry[0];
+      i3Badge.textContent = Math.round((topJenjangEntry[1] / total) * 100) + '% Sampel';
+    }
   }
 
   function hitungFrekuensiPeta(records, fieldKey, urutanTetap) {
@@ -238,12 +341,29 @@
   function perbaruiSemuaGrafik() {
     if (typeof Chart === 'undefined') return;
 
-    const palette = ['#2a6f68', '#4f9d92', '#e09f3e', '#c95d63', '#5c7aea', '#7a6f9b', '#8d99ae', '#b5838d'];
+    const pastelPalette = ['#38bdf8', '#f472b6', '#fb923c', '#a855f7', '#34d399', '#60a5fa', '#c084fc', '#f87171'];
 
-    // 1. Bar Chart: Tujuan Penggunaan AI
+    // 1. Bar Chart Gradasi Pastel: Tujuan Penggunaan AI
     const dataTujuan = hitungFrekuensiPeta(filteredRecords, 'tujuanUtama', CONFIG.OPSI_TUJUAN_UTAMA);
     destroyChart('tujuan');
-    charts.tujuan = new Chart(document.getElementById('chart-tujuan'), {
+    const ctxTujuan = document.getElementById('chart-tujuan').getContext('2d');
+    const pastelPairs = [
+      ['#38bdf8', '#bae6fd'],
+      ['#f472b6', '#fbcfe8'],
+      ['#fb923c', '#fed7aa'],
+      ['#a855f7', '#e9d5ff'],
+      ['#34d399', '#a7f3d0'],
+      ['#60a5fa', '#dbeafe']
+    ];
+    const barGradients = dataTujuan.labels.map(function (_, idx) {
+      const grad = ctxTujuan.createLinearGradient(0, 0, 0, 240);
+      const pair = pastelPairs[idx % pastelPairs.length];
+      grad.addColorStop(0, pair[0]);
+      grad.addColorStop(1, pair[1]);
+      return grad;
+    });
+
+    charts.tujuan = new Chart(ctxTujuan, {
       type: 'bar',
       data: {
         labels: dataTujuan.labels,
@@ -251,8 +371,10 @@
           {
             label: 'Jumlah Responden',
             data: dataTujuan.counts,
-            backgroundColor: '#2a6f68',
-            borderRadius: 6
+            backgroundColor: barGradients,
+            borderRadius: 14,
+            borderSkipped: false,
+            maxBarThickness: 46
           }
         ]
       },
@@ -260,7 +382,15 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        scales: {
+          x: { grid: { display: false }, border: { display: false } },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: '#f1f5f9' },
+            ticks: { precision: 0 }
+          }
+        }
       }
     });
 
@@ -274,13 +404,16 @@
         datasets: [
           {
             data: dataFrek.counts,
-            backgroundColor: palette.slice(0, dataFrek.labels.length)
+            backgroundColor: pastelPalette.slice(0, dataFrek.labels.length),
+            borderWidth: 2,
+            borderColor: '#ffffff'
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        cutout: '64%',
         plugins: { legend: { position: 'bottom' } }
       }
     });
@@ -310,8 +443,8 @@
           {
             label: 'Frekuensi Dipilih',
             data: topikSorted.map((x) => x[1]),
-            backgroundColor: '#4f9d92',
-            borderRadius: 6
+            backgroundColor: '#a855f7',
+            borderRadius: 10
           }
         ]
       },
@@ -320,7 +453,10 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' }, border: { display: false } },
+          y: { grid: { display: false }, border: { display: false } }
+        }
       }
     });
 
@@ -335,13 +471,16 @@
         datasets: [
           {
             data: dataKat.counts,
-            backgroundColor: ['#2e8b57', '#e09f3e', '#c94c4c']
+            backgroundColor: ['#34d399', '#fbbf24', '#f472b6'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        cutout: '64%',
         plugins: { legend: { position: 'bottom' } }
       }
     });
@@ -371,8 +510,8 @@
         type: 'scatter',
         label: 'Responden',
         data: scatterPoints,
-        backgroundColor: 'rgba(42, 111, 104, 0.55)',
-        borderColor: '#2a6f68',
+        backgroundColor: 'rgba(168, 85, 247, 0.55)',
+        borderColor: '#7e22ce',
         pointRadius: 5,
         pointHoverRadius: 7
       }
@@ -409,7 +548,7 @@
             { x: 1, y: Math.max(1, Math.min(5, intercept + slope * 1)) },
             { x: 4, y: Math.max(1, Math.min(5, intercept + slope * 4)) }
           ],
-          borderColor: '#c94c4c',
+          borderColor: '#ec4899',
           borderWidth: 2,
           borderDash: [6, 4],
           pointRadius: 0,
@@ -450,6 +589,8 @@
             type: 'linear',
             min: 0.7,
             max: 4.3,
+            grid: { display: false },
+            border: { display: false },
             ticks: {
               stepSize: 1,
               callback: function (val) {
@@ -461,6 +602,8 @@
           y: {
             min: 1,
             max: 5,
+            grid: { color: '#f1f5f9' },
+            border: { display: false },
             title: { display: true, text: 'Skor Ketergantungan (1–5)' }
           }
         },
@@ -692,7 +835,7 @@
       btnLogin.disabled = false;
       btnLogin.textContent = 'Buka Dashboard';
       btnRefresh.disabled = false;
-      btnRefresh.textContent = 'Muat Ulang Data';
+      btnRefresh.textContent = 'Muat Ulang';
     }
   }
 

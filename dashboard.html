@@ -1,199 +1,369 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Dashboard Peneliti — Analisis Pola Komunikasi &amp; Ketergantungan AI Remaja</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body>
+
+<body class="dash-body">
   <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
-  <main id="main-content" class="container-wide">
-    <!-- GERBANG LOGIN TOKEN PENELITI -->
-    <section id="login-section" class="card login-wrapper" aria-labelledby="judul-login">
+
+  <!-- GERBANG LOGIN TOKEN PENELITI -->
+  <section id="login-section" class="login-shell" aria-labelledby="judul-login">
+    <div class="login-card-modern">
+      <div class="login-logo" aria-hidden="true">R</div>
       <span class="badge">Khusus Peneliti • Akses Terbatas</span>
-      <h1 id="judul-login">Masuk ke Dashboard Analisis</h1>
-      <p class="text-muted">
+      <h1 id="judul-login" style="font-size: 1.5rem; margin-bottom: 0.4rem;">Masuk ke Dashboard Analisis</h1>
+      <p class="text-muted" style="font-size: 0.9rem;">
         Masukkan token peneliti yang tersimpan di sheet <code>Config</code> (<code>DASHBOARD_TOKEN</code>)
-        pada Google Sheets untuk memuat data anonim responden.
+        untuk memuat dataset anonim responden.
       </p>
 
       <form id="form-login" novalidate>
         <div class="form-group">
           <label class="form-label" for="input-token">Token Peneliti</label>
-          <input
-            id="input-token"
-            class="form-control"
-            type="password"
-            autocomplete="off"
-            placeholder="Masukkan token rahasia..."
-            required
-          >
+          <input id="input-token" class="form-control" type="password" autocomplete="off"
+            placeholder="Masukkan token rahasia..." required>
         </div>
 
         <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
 
-        <button id="btn-login" class="btn btn-primary btn-full" type="submit">
+        <button id="btn-login" class="btn-pill-dark btn-full"
+          style="width: 100%; justify-content: center; height: 46px;" type="submit">
           Buka Dashboard
         </button>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <!-- KONTEN UTAMA DASHBOARD -->
-    <section id="dashboard-section" hidden aria-labelledby="judul-dashboard">
-      <header class="card">
-        <div class="dash-topbar">
-          <div>
-            <span class="badge">Dashboard Peneliti • Data Anonim</span>
-            <h1 id="judul-dashboard" style="margin-bottom: 0.25rem;">
-              Analisis Pola Komunikasi &amp; Ketergantungan Emosional AI
-            </h1>
-            <p id="last-updated" class="text-muted" style="margin-bottom: 0;">
-              Terakhir diperbarui: -
-            </p>
-          </div>
-          <div class="dash-actions">
-            <button id="btn-refresh" class="btn btn-secondary" type="button">
-              Muat Ulang Data
-            </button>
-            <button id="btn-logout" class="btn btn-secondary" type="button">
-              Keluar
-            </button>
-          </div>
-        </div>
+  <!-- KONTEN UTAMA DASHBOARD -->
+  <div id="dashboard-section" class="app-shell" hidden>
+    <!-- Sidebar Icon Rail (Desktop) -->
+    <aside class="left-rail" aria-label="Navigasi cepat">
+      <a href="#sec-overview" class="brand-mark" title="Dashboard Peneliti">R</a>
 
-        <div id="dummy-banner" class="alert alert-warning" role="status" hidden style="margin-bottom: 0;">
-          <strong>Info Data Uji:</strong> Terdapat <span id="dummy-count">0</span> baris data bertanda
-          <code>dummy</code> di dataset saat ini. Jangan lupa menjalankan <code>clearDummyData()</code>
-          di Apps Script sebelum analisis resmi.
+      <nav class="rail-pill-group">
+        <a href="#sec-overview" class="rail-btn is-active" title="Ringkasan Utama">⌂</a>
+        <a href="#sec-charts" class="rail-btn" title="Visualisasi Grafik">📊</a>
+        <a href="#sec-insights" class="rail-btn" title="Temuan Utama">⚡</a>
+        <a href="#sec-table" class="rail-btn" title="Tabel Responden">📋</a>
+      </nav>
+
+      <div class="rail-bottom">
+        <a href="index.html" class="rail-btn" title="Lihat Halaman Kuesioner" target="_blank" rel="noopener">↗</a>
+        <div class="avatar-badge" title="Peneliti">P1</div>
+      </div>
+    </aside>
+
+    <!-- Area Kerja Utama -->
+    <main id="main-content" class="main-workspace" aria-labelledby="judul-dashboard">
+      <!-- Top Pill Navigation -->
+      <header class="top-nav-bar">
+        <nav class="nav-pills" aria-label="Menu bagian dashboard">
+          <a href="#sec-overview" class="nav-pill-item is-active">Ringkasan</a>
+          <a href="#sec-charts" class="nav-pill-item">Grafik Analisis</a>
+          <a href="#sec-insights" class="nav-pill-item">Insights</a>
+          <a href="#sec-table" class="nav-pill-item">Data Responden</a>
+        </nav>
+
+        <div class="top-right-tools">
+          <span id="last-updated" class="status-chip">Terakhir diperbarui: -</span>
+          <button id="btn-refresh" class="btn-pill-light" type="button">Muat Ulang</button>
+          <button id="btn-logout" class="btn-pill-dark" type="button">Keluar</button>
         </div>
       </header>
 
-      <!-- BARIS KPI -->
-      <section class="kpi-grid" aria-label="Ringkasan indikator utama">
-        <article class="kpi-card">
-          <div class="kpi-label">Total Responden</div>
-          <div id="kpi-total" class="kpi-value">0</div>
-          <div id="kpi-total-sub" class="kpi-sub">Sesuai filter aktif</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Rata-rata Skor Ketergantungan</div>
-          <div id="kpi-rata" class="kpi-value">0,00</div>
-          <div class="kpi-sub">Skala 1,00 – 5,00</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Persentase Kategori Tinggi</div>
-          <div id="kpi-tinggi" class="kpi-value">0%</div>
-          <div id="kpi-tinggi-sub" class="kpi-sub">0 responden</div>
-        </article>
-      </section>
+      <!-- Banner Peringatan Data Dummy -->
+      <div id="dummy-banner" class="alert alert-warning" role="status" hidden
+        style="border-radius: 16px; margin-bottom: 1.25rem;">
+        <strong>Info Data Uji:</strong> Terdapat <span id="dummy-count">0</span> baris data bertanda
+        <code>dummy</code> di dataset saat ini. Jangan lupa menjalankan <code>clearDummyData()</code>
+        di Apps Script sebelum analisis resmi.
+      </div>
 
-      <!-- FILTER INTERAKTIF SISI KLIEN -->
-      <section class="card" aria-labelledby="judul-filter">
-        <h2 id="judul-filter">Filter Data (Sisi Klien)</h2>
-        <div class="filter-grid">
-          <div class="form-group">
-            <label class="form-label" for="filter-jk">Jenis Kelamin</label>
-            <select id="filter-jk" class="form-control">
-              <option value="ALL">Semua</option>
-            </select>
+      <!-- BENTO HERO GRID -->
+      <section id="sec-overview" class="bento-hero-grid">
+        <!-- KOLOM KIRI: Judul, Total Responden Besar, Distribusi Kategori, Kartu Gradasi -->
+        <div>
+          <div class="breadcrumb-text">Penelitian AI Remaja / Survey Dashboard</div>
+          <h1 id="judul-dashboard" class="hero-title">Analisis Ketergantungan AI</h1>
+          <p class="hero-subtitle">Pola komunikasi &amp; keterikatan emosional remaja (10–21 tahun).</p>
+
+          <!-- Metric Besar (Seperti 427 Total Responses di referensi) -->
+          <div class="big-metric-row">
+            <div id="kpi-total" class="big-metric-number">0</div>
+            <div class="big-metric-meta">
+              <span class="big-metric-label">Total Responden</span>
+              <span id="kpi-total-sub" class="big-metric-delta">Dari seluruh data masuk</span>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="filter-usia">Kelompok Usia</label>
-            <select id="filter-usia" class="form-control">
-              <option value="ALL">Semua Usia (10–21)</option>
-              <option value="10-12">10–12 tahun</option>
-              <option value="13-15">13–15 tahun</option>
-              <option value="16-18">16–18 tahun</option>
-              <option value="19-21">19–21 tahun</option>
-            </select>
+          <!-- Distribusi Kategori (Seperti Testing Progress di referensi) -->
+          <h2 class="section-heading-sm">Distribusi Kategori Ketergantungan</h2>
+          <div class="progress-segments">
+            <div class="seg-item seg-rendah">
+              <div class="seg-pill-track">
+                <div id="bar-rendah" class="seg-pill-fill" style="width: 0%;"></div>
+              </div>
+              <div class="seg-caption">Rendah <span id="pct-rendah">0% (0)</span></div>
+            </div>
+            <div class="seg-item seg-sedang">
+              <div class="seg-pill-track">
+                <div id="bar-sedang" class="seg-pill-fill" style="width: 0%;"></div>
+              </div>
+              <div class="seg-caption">Sedang <span id="pct-sedang">0% (0)</span></div>
+            </div>
+            <div class="seg-item seg-tinggi">
+              <div class="seg-pill-track">
+                <div id="bar-tinggi" class="seg-pill-fill" style="width: 0%;"></div>
+              </div>
+              <div class="seg-caption">Tinggi <span id="pct-tinggi">0% (0)</span></div>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="filter-frekuensi">Frekuensi AI</label>
-            <select id="filter-frekuensi" class="form-control">
-              <option value="ALL">Semua</option>
-            </select>
+          <!-- Dua Kartu Sorotan Gradasi Pastel (Seperti Recent Surveys di referensi) -->
+          <div class="section-heading-sm">
+            <span>Sorotan Metrik Utama</span>
+            <span style="font-size: 0.78rem; color: var(--db-muted); font-weight: 500;">Skala 1,00 – 5,00</span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="filter-tujuan">Tujuan Utama AI</label>
-            <select id="filter-tujuan" class="form-control">
-              <option value="ALL">Semua</option>
-            </select>
+          <div class="gradient-cards-row">
+            <!-- Kartu Biru Gradasi: Rata-rata Skor -->
+            <article class="grad-card grad-card-blue">
+              <div class="grad-card-top">
+                <div>
+                  <h3 class="grad-card-title">Rata-rata Skor</h3>
+                  <div class="grad-card-sub">Indeks Ketergantungan</div>
+                </div>
+                <a href="#sec-charts" class="grad-arrow-btn" aria-label="Lihat grafik">↗</a>
+              </div>
+              <div class="grad-card-metric">
+                <div class="grad-card-metric-label">Skor Rerata</div>
+                <div class="grad-card-metric-val"><span id="kpi-rata">0,00</span><small>/5,00</small></div>
+              </div>
+              <div class="tick-bar-wrap">
+                <div id="rata-pct-label" class="tick-bar-label">0% dari skala maks</div>
+                <div class="tick-bar">
+                  <div id="rata-tick-fill" class="tick-bar-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Kartu Pink Gradasi: Kategori Tinggi -->
+            <article class="grad-card grad-card-pink">
+              <div class="grad-card-top">
+                <div>
+                  <h3 class="grad-card-title">Kategori Tinggi</h3>
+                  <div class="grad-card-sub">Perlu Perhatian</div>
+                </div>
+                <a href="#sec-table" class="grad-arrow-btn" aria-label="Lihat tabel">↗</a>
+              </div>
+              <div class="grad-card-metric">
+                <div class="grad-card-metric-label">Proporsi Tinggi</div>
+                <div id="kpi-tinggi" class="grad-card-metric-val">0%</div>
+              </div>
+              <div class="tick-bar-wrap">
+                <div id="kpi-tinggi-sub" class="tick-bar-label">0 responden</div>
+                <div class="tick-bar">
+                  <div id="tinggi-tick-fill" class="tick-bar-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: Filter Cepat, 4 Mini KPI, Grafik Utama Tujuan AI, Top Insights -->
+        <div>
+          <!-- Bar Filter Sisi Klien -->
+          <div class="filter-bar-card" aria-label="Filter data sisi klien">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--db-muted);">Filter Dataset Aktif</span>
+              <button id="btn-reset-filter" type="button"
+                style="background: none; border: none; color: var(--pastel-purple-text); font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                Reset Filter
+              </button>
+            </div>
+            <div class="mini-filter-grid">
+              <select id="filter-jk" class="mini-select" aria-label="Filter Jenis Kelamin">
+                <option value="ALL">Semua Gender</option>
+              </select>
+              <select id="filter-usia" class="mini-select" aria-label="Filter Kelompok Usia">
+                <option value="ALL">Semua Usia (10–21)</option>
+                <option value="10-12">10–12 tahun</option>
+                <option value="13-15">13–15 tahun</option>
+                <option value="16-18">16–18 tahun</option>
+                <option value="19-21">19–21 tahun</option>
+              </select>
+              <select id="filter-frekuensi" class="mini-select" aria-label="Filter Frekuensi AI">
+                <option value="ALL">Semua Frekuensi</option>
+              </select>
+              <select id="filter-tujuan" class="mini-select" aria-label="Filter Tujuan Utama AI">
+                <option value="ALL">Semua Tujuan</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <button id="btn-reset-filter" class="btn btn-secondary btn-full" type="button">
-              Reset Filter
-            </button>
+          <!-- 4 Kartu Mini KPI (Seperti Completion Rate, Participants, Avg Time, Satisfaction di referensi) -->
+          <div class="mini-kpi-grid">
+            <div class="mini-kpi-card">
+              <div class="mini-kpi-top"><span>◎</span><span>↗</span></div>
+              <div class="mini-kpi-title">Pengguna Harian</div>
+              <div id="mini-harian" class="mini-kpi-val">0%</div>
+              <div class="mini-kpi-sub">Setiap hari</div>
+            </div>
+            <div class="mini-kpi-card">
+              <div class="mini-kpi-top"><span>👥</span><span>↗</span></div>
+              <div class="mini-kpi-title">Rerata Usia</div>
+              <div id="mini-usia" class="mini-kpi-val">0 th</div>
+              <div class="mini-kpi-sub">Rentang 10–21</div>
+            </div>
+            <div class="mini-kpi-card">
+              <div class="mini-kpi-top"><span>★</span><span>↗</span></div>
+              <div class="mini-kpi-title">Kepercayaan AI</div>
+              <div id="mini-percaya" class="mini-kpi-val">0,0/5</div>
+              <div class="mini-kpi-sub">Skala Likert</div>
+            </div>
+            <div class="mini-kpi-card">
+              <div class="mini-kpi-top"><span>✦</span><span>↗</span></div>
+              <div class="mini-kpi-title">Tujuan Teratas</div>
+              <div id="mini-top-tujuan" class="mini-kpi-val" style="font-size: 0.95rem; line-height: 1.3;">-</div>
+              <div class="mini-kpi-sub">Dominan</div>
+            </div>
           </div>
+
+          <!-- Grafik Utama: Tujuan Penggunaan AI (Batang Gradasi Pastel seperti Survey Response Overview) -->
+          <article class="bento-card">
+            <div class="bento-card-header">
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <div class="bento-icon-wrap">📊</div>
+                <div>
+                  <h2 class="bento-card-title">Tujuan Penggunaan AI</h2>
+                  <p class="bento-card-sub">Distribusi jumlah responden berdasarkan tujuan utama</p>
+                </div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-tujuan" aria-label="Grafik batang tujuan penggunaan AI"></canvas>
+            </div>
+          </article>
+
+          <!-- Top Insights Dinamis (Seperti kartu Top Insights di kanan bawah referensi) -->
+          <article id="sec-insights" class="bento-card" style="margin-bottom: 0;">
+            <div class="bento-card-header">
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <div class="bento-icon-wrap">⚡</div>
+                <div>
+                  <h2 class="bento-card-title">Top Insights</h2>
+                  <p class="bento-card-sub">Temuan utama otomatis dari dataset terfilter</p>
+                </div>
+              </div>
+              <a href="#sec-table"
+                style="font-size: 0.8rem; font-weight: 700; color: var(--db-muted); text-decoration: none;">Lihat semua
+                →</a>
+            </div>
+
+            <div class="insights-list">
+              <div class="insight-row">
+                <div class="insight-left">
+                  <span class="insight-dot-icon badge-mint">💬</span>
+                  <span id="insight-1-text">Topik komunikasi paling sering dibahas dengan AI</span>
+                </div>
+                <span id="insight-1-badge" class="insight-badge badge-mint">0%</span>
+              </div>
+              <div class="insight-row">
+                <div class="insight-left">
+                  <span class="insight-dot-icon badge-amber">⏱</span>
+                  <span id="insight-2-text">Proporsi remaja yang berinteraksi setiap hari dengan AI</span>
+                </div>
+                <span id="insight-2-badge" class="insight-badge badge-amber">0% Harian</span>
+              </div>
+              <div class="insight-row">
+                <div class="insight-left">
+                  <span class="insight-dot-icon badge-lilac">🧠</span>
+                  <span id="insight-3-text">Kelompok jenjang pendidikan dengan responden terbanyak</span>
+                </div>
+                <span id="insight-3-badge" class="insight-badge badge-lilac">-</span>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
-      <!-- GRAFIK CHART.JS -->
-      <section class="charts-grid" aria-label="Visualisasi grafik analisis">
-        <article class="chart-card">
-          <h2 class="chart-title">Tujuan Penggunaan AI</h2>
-          <p class="chart-subtitle">Distribusi jumlah responden berdasarkan tujuan utama</p>
-          <div class="chart-box">
-            <canvas id="chart-tujuan" aria-label="Grafik batang tujuan penggunaan AI"></canvas>
+      <!-- VISUALISASI GRAFIK ANALISIS LANJUTAN -->
+      <section id="sec-charts" class="secondary-charts-grid" aria-label="Visualisasi grafik analisis lanjutan">
+        <article class="bento-card" style="margin-bottom: 0;">
+          <div class="bento-card-header">
+            <div>
+              <h2 class="bento-card-title">Frekuensi Penggunaan AI</h2>
+              <p class="bento-card-sub">Proporsi seberapa sering responden berinteraksi dengan AI</p>
+            </div>
           </div>
-        </article>
-
-        <article class="chart-card">
-          <h2 class="chart-title">Frekuensi Penggunaan AI</h2>
-          <p class="chart-subtitle">Proporsi seberapa sering responden berinteraksi dengan AI</p>
-          <div class="chart-box">
+          <div class="chart-canvas-wrap">
             <canvas id="chart-frekuensi" aria-label="Grafik donat frekuensi penggunaan AI"></canvas>
           </div>
         </article>
 
-        <article class="chart-card">
-          <h2 class="chart-title">Topik Komunikasi dengan AI</h2>
-          <p class="chart-subtitle">Frekuensi kemunculan setiap topik (responden dapat memilih lebih dari satu)</p>
-          <div class="chart-box">
-            <canvas id="chart-topik" aria-label="Grafik batang horizontal topik komunikasi"></canvas>
+        <article class="bento-card" style="margin-bottom: 0;">
+          <div class="bento-card-header">
+            <div>
+              <h2 class="bento-card-title">Kategori Ketergantungan Emosional</h2>
+              <p class="bento-card-sub">Proporsi kategori Rendah, Sedang, dan Tinggi</p>
+            </div>
           </div>
-        </article>
-
-        <article class="chart-card">
-          <h2 class="chart-title">Kategori Ketergantungan Emosional</h2>
-          <p class="chart-subtitle">Proporsi kategori Rendah, Sedang, dan Tinggi</p>
-          <div class="chart-box">
+          <div class="chart-canvas-wrap">
             <canvas id="chart-kategori" aria-label="Grafik donat kategori ketergantungan"></canvas>
           </div>
         </article>
 
-        <article class="chart-card chart-card-wide">
-          <h2 class="chart-title">Hubungan Frekuensi Penggunaan vs Skor Ketergantungan</h2>
-          <p id="scatter-stats" class="chart-subtitle">
-            Scatter plot dengan garis tren regresi linear sederhana (1 = Jarang s.d. 4 = Setiap hari)
-          </p>
-          <div class="chart-box">
-            <canvas id="chart-scatter" aria-label="Scatter plot frekuensi penggunaan terhadap skor ketergantungan"></canvas>
+        <article class="bento-card" style="margin-bottom: 0;">
+          <div class="bento-card-header">
+            <div>
+              <h2 class="bento-card-title">Topik Komunikasi dengan AI</h2>
+              <p class="bento-card-sub">Frekuensi kemunculan setiap topik (pilihan ganda)</p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-topik" aria-label="Grafik batang horizontal topik komunikasi"></canvas>
+          </div>
+        </article>
+
+        <article class="bento-card" style="margin-bottom: 0;">
+          <div class="bento-card-header">
+            <div>
+              <h2 class="bento-card-title">Frekuensi Penggunaan vs Skor Ketergantungan</h2>
+              <p id="scatter-stats" class="bento-card-sub">
+                Scatter plot dengan garis tren regresi linear sederhana
+              </p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-scatter"
+              aria-label="Scatter plot frekuensi penggunaan terhadap skor ketergantungan"></canvas>
           </div>
         </article>
       </section>
 
       <!-- TABEL DATA ANONIM & EKSPOR CSV -->
-      <section class="card" aria-labelledby="judul-tabel">
+      <section id="sec-table" class="bento-card" aria-labelledby="judul-tabel">
         <div class="table-toolbar">
           <div>
-            <h2 id="judul-tabel" style="margin-bottom: 0.2rem;">Tabel Data Anonim</h2>
-            <p class="text-muted" style="margin-bottom: 0;">
+            <h2 id="judul-tabel" class="bento-card-title">Tabel Data Anonim</h2>
+            <p class="bento-card-sub">
               Data tanpa identitas pribadi dan tanpa fingerprint.
             </p>
           </div>
-          <button id="btn-export-csv" class="btn btn-primary" type="button">
-            Unduh CSV
+          <button id="btn-export-csv" class="btn-pill-dark" type="button">
+            ⬇ Unduh CSV
           </button>
         </div>
 
-        <div class="table-scroll">
-          <table class="data-table">
+        <div class="modern-table-wrap">
+          <table class="modern-table">
             <thead>
               <tr>
                 <th>ID</th>
@@ -216,19 +386,21 @@
         </div>
 
         <div class="pagination-bar">
-          <span id="pagination-info" class="text-muted">Menampilkan 0 dari 0 data</span>
+          <span id="pagination-info" class="text-muted" style="font-size: 0.85rem;">Menampilkan 0 dari 0 data</span>
           <div class="pagination-controls">
-            <button id="btn-prev-page" class="btn btn-secondary" type="button">Sebelumnya</button>
-            <span id="page-indicator" class="text-muted" style="padding: 0 0.4rem;">Hal 1 / 1</span>
-            <button id="btn-next-page" class="btn btn-secondary" type="button">Berikutnya</button>
+            <button id="btn-prev-page" class="btn-pill-light" type="button">Sebelumnya</button>
+            <span id="page-indicator" class="text-muted"
+              style="padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600;">Hal 1 / 1</span>
+            <button id="btn-next-page" class="btn-pill-light" type="button">Berikutnya</button>
           </div>
         </div>
       </section>
-    </section>
-  </main>
+    </main>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
+
 </html>
