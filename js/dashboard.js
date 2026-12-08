@@ -2,7 +2,9 @@
  * js/dashboard.js
  * Dashboard peneliti: autentikasi token ke endpoint stats Apps Script,
  * filter sisi klien tanpa request ulang ke server, 5 grafik Chart.js
- * (termasuk Variable-Radius Pie Infographic), tabel data anonim, & ekspor CSV.
+ * (termasuk Variable-Radius Pie Infographic proporsional),
+ * floating sidebar collapsible dengan pop-up label, animasi counter KPI,
+ * tabel data anonim horizontal scroll konsisten, & ekspor CSV.
  */
 
 (function () {
@@ -23,11 +25,18 @@
 
   // Elemen DOM
   const loginSection = document.getElementById('login-section');
+  const loginCardGlass = document.querySelector('.login-card-glass');
   const dashboardSection = document.getElementById('dashboard-section');
   const formLogin = document.getElementById('form-login');
   const inputToken = document.getElementById('input-token');
+  const btnToggleToken = document.getElementById('btn-toggle-token');
   const btnLogin = document.getElementById('btn-login');
   const loginError = document.getElementById('login-error');
+
+  // Floating Sidebar Elements
+  const floatingRail = document.getElementById('floating-rail');
+  const btnToggleRail = document.getElementById('btn-toggle-rail');
+  const railLinks = document.querySelectorAll('.rail-btn[data-section]');
 
   const lastUpdatedEl = document.getElementById('last-updated');
   const btnRefresh = document.getElementById('btn-refresh');
@@ -63,9 +72,64 @@
   };
 
   /**
+   * Interaksi Floating Sidebar:
+   * - Klik tombol logo "R" untuk hide/show rail menu (menyisakan logo R saja).
+   * - Klik item menu menampilkan pop-up label singkat & memperbarui status aktif.
+   */
+  if (btnToggleRail && floatingRail) {
+    btnToggleRail.addEventListener('click', function () {
+      const collapsed = floatingRail.classList.toggle('is-collapsed');
+      btnToggleRail.setAttribute('aria-expanded', String(!collapsed));
+    });
+  }
+
+  railLinks.forEach(function (link) {
+    link.addEventListener('click', function () {
+      railLinks.forEach(function (item) {
+        item.classList.remove('is-active', 'show-popup');
+      });
+      link.classList.add('is-active', 'show-popup');
+      setTimeout(function () {
+        link.classList.remove('show-popup');
+      }, 1500);
+    });
+  });
+
+  // Tombol Show/Hide Token di Halaman Login
+  if (btnToggleToken && inputToken) {
+    btnToggleToken.addEventListener('click', function () {
+      const isPwd = inputToken.type === 'password';
+      inputToken.type = isPwd ? 'text' : 'password';
+      btnToggleToken.textContent = isPwd ? '🙈' : '👁';
+    });
+  }
+
+  /**
+   * Animasi Counter Angka KPI (Smooth Count-Up)
+   */
+  function animateNumericValue(el, targetVal, formatterFn, durationMs) {
+    if (!el) return;
+    const duration = durationMs || 650;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = targetVal * eased;
+      el.textContent = formatterFn(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = formatterFn(targetVal);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /**
    * Plugin Kustom Chart.js: Membuat Donut/Pie Infographic bertingkat
-   * (radius berbeda tiap irisan, cincin bayangan dalam, lingkaran putih pusat,
-   * serta persentase & label langsung di dalam segmen).
+   * dengan radius luar penuh mengikuti kanvas (tidak menciut), lubang tengah lega,
+   * serta persentase & nama kategori bersih di dalam tiap segmen.
    */
   const steppedDonutInfographic = {
     id: 'steppedDonutInfographic',
@@ -78,21 +142,26 @@
       const total = data.reduce(function (acc, v) { return acc + (Number(v) || 0); }, 0);
       if (!meta || !meta.data || meta.data.length === 0) return;
 
-      const maxOuter = meta.data[0].outerRadius;
-      const innerR = maxOuter * 0.36;
+      // Hitung radius maksimal berdasarkan area chart penuh agar tidak mengecil
+      const area = chart.chartArea;
+      const areaHalf = area
+        ? Math.min(area.right - area.left, area.bottom - area.top) / 2
+        : meta.data[0].outerRadius;
+      const maxOuter = Math.max(meta.data[0].outerRadius, areaHalf - 6);
+      const innerR = maxOuter * 0.45;
 
       // Urutkan indeks berdasarkan nilai terbesar -> radius terluar (undakan proporsional)
       const ranked = data
         .map(function (val, idx) { return { val: Number(val) || 0, idx: idx }; })
         .sort(function (a, b) { return b.val - a.val; });
 
-      const stepDrop = Math.min(13, (maxOuter * 0.32) / Math.max(1, data.length));
+      const stepDrop = Math.min(11, (maxOuter * 0.22) / Math.max(1, data.length));
       const radiusByIdx = {};
 
       ranked.forEach(function (item, rankPos) {
         radiusByIdx[item.idx] = total === 0
-          ? maxOuter * 0.85
-          : Math.max(innerR + 28, maxOuter - rankPos * stepDrop);
+          ? maxOuter * 0.88
+          : Math.max(innerR + 34, maxOuter - rankPos * stepDrop);
       });
 
       meta.data.forEach(function (arc, idx) {
@@ -123,10 +192,10 @@
         meta.data.forEach(function (arc, idx) {
           const val = Number(data[idx]) || 0;
           const pct = Math.round((val / total) * 100);
-          if (pct < 5) return;
+          if (pct < 6) return;
 
           const midAngle = (arc.startAngle + arc.endAngle) / 2;
-          const midR = arc.innerRadius + (arc.outerRadius - arc.innerRadius) * 0.56;
+          const midR = arc.innerRadius + (arc.outerRadius - arc.innerRadius) * 0.54;
           const tx = centerX + Math.cos(midAngle) * midR;
           const ty = centerY + Math.sin(midAngle) * midR;
 
@@ -134,22 +203,22 @@
           ctx.textBaseline = 'middle';
           ctx.fillStyle = '#ffffff';
 
-          ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(pct + '%', tx, ty - (pct >= 12 ? 7 : 0));
+          ctx.font = '800 14px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+          ctx.fillText(pct + '%', tx, ty - (pct >= 14 ? 7 : 0));
 
-          if (pct >= 12 && labels[idx]) {
+          if (pct >= 14 && labels[idx]) {
             const shortLabel = String(labels[idx]).split(' ')[0].toUpperCase();
-            ctx.font = '700 9px "Plus Jakarta Sans", sans-serif';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-            ctx.fillText(shortLabel, tx, ty + 9);
+            ctx.font = '700 8.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+            ctx.fillText(shortLabel, tx, ty + 8);
           }
         });
       }
 
       // 2. Cincin Bayangan Dalam
       ctx.beginPath();
-      ctx.arc(centerX, centerY, innerR + 6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.arc(centerX, centerY, innerR + 5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
       ctx.fill();
 
       // 3. Lingkaran Pusat Putih dengan Gradasi Halus
@@ -169,15 +238,15 @@
       ctx.fillStyle = centerGrad;
       ctx.fill();
 
-      // 4. Teks Tengah Infografis
+      // 4. Teks Tengah Infografis (Lega & Tidak Menabrak Tepi)
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 20px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
       ctx.fillText(opts.centerTitle || String(total), centerX, centerY - 7);
 
       ctx.fillStyle = '#64748b';
-      ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '600 9px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
       ctx.fillText((opts.centerSub || 'RESPONDEN').toUpperCase(), centerX, centerY + 11);
 
       ctx.restore();
@@ -207,6 +276,11 @@
   function tampilkanErrorLogin(pesan) {
     loginError.textContent = pesan;
     loginError.hidden = false;
+    if (loginCardGlass) {
+      loginCardGlass.classList.remove('is-shaking');
+      void loginCardGlass.offsetWidth;
+      loginCardGlass.classList.add('is-shaking');
+    }
   }
 
   function sembunyikanErrorLogin() {
@@ -287,7 +361,10 @@
 
   function perbaruiKPI() {
     const total = filteredRecords.length;
-    kpiTotalEl.textContent = String(total);
+    animateNumericValue(kpiTotalEl, total, function (v) {
+      return String(Math.round(v));
+    }, 550);
+
     kpiTotalSubEl.textContent =
       total === allRecords.length
         ? 'Dari seluruh data masuk'
@@ -366,9 +443,16 @@
     const persenSedang = (jmlSedang / total) * 100;
     const persenRendah = (jmlRendah / total) * 100;
     const persenSkala = Math.min(100, Math.max(0, ((rata - 1) / 4) * 100));
+    const persenHarian = (jmlHarian / total) * 100;
+    const rerataUsia = sumUsia / total;
+    const rerataPercaya = sumPercaya / total;
 
-    kpiRataEl.textContent = formatAngkaId(rata, 2, 2);
-    kpiTinggiEl.textContent = formatAngkaId(persenTinggi, 1, 1) + '%';
+    animateNumericValue(kpiRataEl, rata, function (v) {
+      return formatAngkaId(v, 2, 2);
+    }, 600);
+    animateNumericValue(kpiTinggiEl, persenTinggi, function (v) {
+      return formatAngkaId(v, 1, 1) + '%';
+    }, 600);
     kpiTinggiSubEl.textContent = jmlTinggi + ' dari ' + total + ' responden';
 
     if (barRendah) barRendah.style.width = persenRendah + '%';
@@ -383,9 +467,15 @@
     if (tinggiTickFill) tinggiTickFill.style.width = persenTinggi + '%';
 
     const topTujuanEntry = Object.entries(countTujuan).sort((a, b) => b[1] - a[1])[0];
-    if (miniHarian) miniHarian.textContent = Math.round((jmlHarian / total) * 100) + '%';
-    if (miniUsia) miniUsia.textContent = formatAngkaId(sumUsia / total, 1, 1) + ' th';
-    if (miniPercaya) miniPercaya.textContent = formatAngkaId(sumPercaya / total, 1, 1) + '/5';
+    animateNumericValue(miniHarian, persenHarian, function (v) {
+      return Math.round(v) + '%';
+    }, 550);
+    animateNumericValue(miniUsia, rerataUsia, function (v) {
+      return formatAngkaId(v, 1, 1) + ' th';
+    }, 550);
+    animateNumericValue(miniPercaya, rerataPercaya, function (v) {
+      return formatAngkaId(v, 1, 1) + '/5';
+    }, 550);
     if (miniTopTujuan) miniTopTujuan.textContent = topTujuanEntry ? topTujuanEntry[0] : '-';
 
     const topTopikEntry = Object.entries(countTopik).sort((a, b) => b[1] - a[1])[0];
@@ -402,7 +492,7 @@
     const i2Badge = document.getElementById('insight-2-badge');
     if (i2Text && i2Badge) {
       i2Text.textContent = jmlHarian + ' dari ' + total + ' remaja berinteraksi dengan AI setiap hari';
-      i2Badge.textContent = Math.round((jmlHarian / total) * 100) + '% Harian';
+      i2Badge.textContent = Math.round(persenHarian) + '% Harian';
     }
 
     const i3Text = document.getElementById('insight-3-text');
@@ -516,6 +606,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 650, easing: 'easeOutQuart' },
         plugins: { legend: { display: false } },
         scales: {
           x: { grid: { display: false }, border: { display: false } },
@@ -569,7 +660,8 @@
         responsive: true,
         maintainAspectRatio: false,
         rotation: -45,
-        layout: { padding: 10 },
+        layout: { padding: 6 },
+        animation: { duration: 750, easing: 'easeOutQuart' },
         plugins: {
           legend: { display: false },
           steppedDonutInfographic: {
@@ -626,6 +718,7 @@
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 650, easing: 'easeOutQuart' },
         plugins: { legend: { display: false } },
         scales: {
           x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' }, border: { display: false } },
@@ -670,7 +763,8 @@
         responsive: true,
         maintainAspectRatio: false,
         rotation: -35,
-        layout: { padding: 10 },
+        layout: { padding: 6 },
+        animation: { duration: 750, easing: 'easeOutQuart' },
         plugins: {
           legend: { display: false },
           steppedDonutInfographic: {
@@ -791,15 +885,22 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 650, easing: 'easeOutQuart' },
         scales: {
           x: {
             type: 'linear',
-            min: 0.7,
-            max: 4.3,
+            min: 0.65,
+            max: 4.35,
             grid: { display: false },
             border: { display: false },
+            afterBuildTicks: function (axis) {
+              axis.ticks = [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }];
+            },
             ticks: {
-              stepSize: 1,
+              autoSkip: false,
+              maxRotation: 25,
+              minRotation: 0,
+              font: { size: 11 },
               callback: function (val) {
                 return labelXMap[val] || '';
               }
@@ -963,7 +1064,7 @@
   async function muatDashboard(token, dariLogin) {
     if (dariLogin) {
       btnLogin.disabled = true;
-      btnLogin.textContent = 'Memverifikasi token...';
+      btnLogin.querySelector('span').textContent = 'Memverifikasi token...';
       sembunyikanErrorLogin();
     } else {
       btnRefresh.disabled = true;
@@ -1027,7 +1128,7 @@
       }
     } finally {
       btnLogin.disabled = false;
-      btnLogin.textContent = 'Buka Dashboard';
+      btnLogin.querySelector('span').textContent = 'Buka Dashboard';
       btnRefresh.disabled = false;
       btnRefresh.textContent = 'Muat Ulang';
     }
