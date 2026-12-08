@@ -323,13 +323,13 @@ h1, h2, h3 {
 }
 
 /* =========================================================
-   BENTO GRID & ANIMASI INTERAKTIF KHUSUS hasil.html
+   TAMPILAN HASIL.HTML ALA CARD ORB & BREAKDOWN (TANPA RUANG KOSONG)
    ========================================================= */
 
-@keyframes bentoFadeUp {
+@keyframes orbFadeIn {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.98);
+    transform: translateY(16px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -337,25 +337,23 @@ h1, h2, h3 {
   }
 }
 
-@keyframes stripeMove {
-  0% { background-position: 0 0; }
-  100% { background-position: 40px 0; }
+@keyframes orbBreath {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
 }
 
-@keyframes markerPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(124, 58, 237, 0); }
-}
-
-/* Ubah background & lebar container khusus halaman hasil */
+/* Latar gradasi hangat terracotta-cream seperti gambar referensi */
 body:has(#hasil-skor) {
-  background: radial-gradient(circle at 10% 10%, #ede9fe 0%, transparent 38%),
-              radial-gradient(circle at 90% 90%, #e0f2fe 0%, transparent 40%),
-              #f2f4f8;
+  background:
+    radial-gradient(circle at 8% 12%, #a8644c 0%, transparent 42%),
+    radial-gradient(circle at 88% 85%, #e5d5cc 0%, transparent 48%),
+    linear-gradient(135deg, #c9967e 0%, #ead8ce 42%, #f7f1ed 100%);
+  background-attachment: fixed;
+  color: #3b2318;
 }
 
 main.container:has(#hasil-skor) {
-  max-width: 1120px;
+  max-width: 1060px;
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
@@ -363,136 +361,209 @@ main.container:has(#hasil-skor) {
   padding-bottom: 2.5rem;
 }
 
+/* Tata letak 2 kolom penuh tanpa ruang kosong di desktop */
 @media (min-width: 860px) {
   main.container:has(#hasil-skor) {
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: 1fr 1.05fr;
+    grid-template-rows: auto auto auto auto;
     align-items: stretch;
   }
 
-  /* Alert atas & kartu konseling + tombol membentang penuh 2 kolom */
-  main.container:has(#hasil-skor) > .alert,
-  main.container:has(#hasil-skor) > .counseling-card,
+  /* Bar atas: banner kode responden penuh 2 kolom */
+  main.container:has(#hasil-skor) > .alert {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /* Kolom kiri: Kartu Skor membentang tinggi menyamai 2 kartu kanan */
+  main.container:has(#hasil-skor) > section.card:has(#hasil-skor) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Kolom kanan atas: Ringkasan Pola Penggunaan AI */
+  main.container:has(#hasil-skor) > section.card:has(#ringkasan-grid) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* Kolom kanan bawah: Layanan Konseling */
+  main.container:has(#hasil-skor) > section.card.counseling-card {
+    grid-column: 2;
+    grid-row: 3;
+    border-left: none;
+  }
+
+  /* Tombol kembali di bagian paling bawah */
   main.container:has(#hasil-skor) > div:last-child {
     grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
 
-/* Animasi masuk bertahap pada setiap kartu */
+/* Animasi masuk bertahap */
 main.container:has(#hasil-skor) > * {
-  animation: bentoFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: orbFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-main.container:has(#hasil-skor) > *:nth-child(1) { animation-delay: 0.05s; }
-main.container:has(#hasil-skor) > *:nth-child(2) { animation-delay: 0.12s; }
-main.container:has(#hasil-skor) > *:nth-child(3) { animation-delay: 0.2s; }
-main.container:has(#hasil-skor) > *:nth-child(4) { animation-delay: 0.28s; }
+main.container:has(#hasil-skor) > *:nth-child(2) { animation-delay: 0.08s; }
+main.container:has(#hasil-skor) > *:nth-child(3) { animation-delay: 0.16s; }
+main.container:has(#hasil-skor) > *:nth-child(4) { animation-delay: 0.24s; }
 
-/* Gaya Kartu Bento & Efek Hover Mengambang */
+/* Kartu putih bersih dengan sudut membulat lembut */
 main.container:has(#hasil-skor) .card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  border-radius: 26px;
-  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.28s ease,
-              border-color 0.28s ease;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  box-shadow: 0 18px 40px -16px rgba(84, 48, 34, 0.16);
+  padding: 1.75rem;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
 }
 
 main.container:has(#hasil-skor) .card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 22px 44px -14px rgba(124, 58, 237, 0.18);
-  border-color: rgba(124, 58, 237, 0.25);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -16px rgba(84, 48, 34, 0.22);
 }
 
-/* Banner Status Atas bergaya Pill */
-main.container:has(#hasil-skor) .alert-success {
-  border-radius: 20px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-main.container:has(#hasil-skor) .alert-success:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.15);
+main.container:has(#hasil-skor) h1,
+main.container:has(#hasil-skor) h2,
+main.container:has(#hasil-skor) h3 {
+  color: #3b2318;
 }
 
-/* Kotak Skor Hero dengan Pola Garis Diagonal Ungu Bergerak */
+main.container:has(#hasil-skor) #judul-hasil-skor {
+  text-align: center;
+  font-size: 1.55rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Lingkaran Skor Pastel Multi-Warna di Kartu Kiri */
 main.container:has(#hasil-skor) .score-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
+  width: 285px;
+  min-height: 285px;
+  margin: 1rem auto 1.25rem;
+  padding: 2rem 1.5rem;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(124, 58, 237, 0.04),
-      rgba(124, 58, 237, 0.04) 10px,
-      rgba(139, 92, 246, 0.09) 10px,
-      rgba(139, 92, 246, 0.09) 20px
-    ),
-    linear-gradient(135deg, #f5f0ff 0%, #ede5ff 100%);
-  background-size: 200% 200%, 100% 100%;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+    radial-gradient(circle at center, #ffffff 0%, #ffffff 48%, rgba(255,255,255,0.25) 60%, transparent 75%),
+    conic-gradient(from 20deg, #b8c99c, #f4a261, #d8b4f8, #f28482, #a97155, #b8c99c);
+  box-shadow: 0 14px 32px -10px rgba(120, 72, 52, 0.2);
+  animation: orbBreath 4.5s ease-in-out infinite;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
 }
 
 main.container:has(#hasil-skor) .score-hero:hover {
-  transform: scale(1.015);
-  animation: stripeMove 2.5s linear infinite;
-  box-shadow: 0 14px 28px -10px rgba(124, 58, 237, 0.25);
+  animation-play-state: paused;
+  transform: scale(1.04);
+  box-shadow: 0 20px 38px -10px rgba(120, 72, 52, 0.28);
 }
 
-main.container:has(#hasil-skor) .meter-marker {
-  animation: markerPulse 2s infinite;
-  transition: transform 0.2s ease;
+main.container:has(#hasil-skor) .score-value {
+  color: #3b2318;
+  font-size: 2.35rem;
+  line-height: 1.1;
 }
 
-main.container:has(#hasil-skor) .score-hero:hover .meter-marker {
-  transform: scale(1.25);
+main.container:has(#hasil-skor) .meter-wrap {
+  width: 82%;
+  margin-top: 0.65rem;
 }
 
-/* Micro-Card Warna-Warni di Ringkasan Pola Penggunaan AI */
+/* Daftar Ringkasan Pola (Gaya General Breakdown dengan titik warna) */
+main.container:has(#hasil-skor) #ringkasan-grid.summary-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 main.container:has(#hasil-skor) .summary-item {
-  position: relative;
-  background: #f8fafc;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  border-left-width: 5px;
-  border-radius: 16px;
-  cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.22s ease,
-              box-shadow 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(59, 35, 24, 0.08);
+  border-radius: 12px;
+  padding: 0.85rem 0.65rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-main.container:has(#hasil-skor) .summary-item:nth-child(5n+1) { border-left-color: #10b981; }
-main.container:has(#hasil-skor) .summary-item:nth-child(5n+2) { border-left-color: #8b5cf6; }
-main.container:has(#hasil-skor) .summary-item:nth-child(5n+3) { border-left-color: #f97316; }
-main.container:has(#hasil-skor) .summary-item:nth-child(5n+4) { border-left-color: #eab308; }
-main.container:has(#hasil-skor) .summary-item:nth-child(5n+5) { border-left-color: #38bdf8; }
+main.container:has(#hasil-skor) .summary-item:last-child {
+  border-bottom: none;
+}
+
+main.container:has(#hasil-skor) .summary-item::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+1)::before { background: #8c5a3c; }
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+2)::before { background: #84a955; }
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+3)::before { background: #eab308; }
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+4)::before { background: #f26b7a; }
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+5)::before { background: #a855f7; }
+main.container:has(#hasil-skor) .summary-item:nth-child(6n+6)::before { background: #38bdf8; }
 
 main.container:has(#hasil-skor) .summary-item:hover {
-  transform: translateY(-4px) translateX(2px);
-  background: #ffffff;
-  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.14);
-}
-
-/* Animasi Daftar Layanan Konseling */
-main.container:has(#hasil-skor) .counseling-card li {
-  padding: 0.65rem 0.9rem;
-  border-radius: 14px;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-main.container:has(#hasil-skor) .counseling-card li:hover {
-  background: #f5f2ff;
+  background: #faf5f2;
   transform: translateX(6px);
 }
 
-/* Tombol Kembali dengan Efek Tekan & Hover */
-main.container:has(#hasil-skor) .btn {
-  border-radius: 999px;
-  padding: 0.85rem 1.8rem;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+/* Daftar Layanan Konseling di Kanan Bawah */
+main.container:has(#hasil-skor) .counseling-card li {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(59, 35, 24, 0.07);
+  border-radius: 12px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-main.container:has(#hasil-skor) .btn:hover {
+main.container:has(#hasil-skor) .counseling-card li:last-child {
+  border-bottom: none;
+}
+
+main.container:has(#hasil-skor) .counseling-card li:hover {
+  background: #faf5f2;
+  transform: translateX(6px);
+}
+
+/* Banner & Tombol Kembali */
+main.container:has(#hasil-skor) .alert-success {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(132, 169, 85, 0.35);
+  color: #2f4f2f;
+}
+
+main.container:has(#hasil-skor) .btn-secondary {
+  background: #3b2318;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.9rem;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+main.container:has(#hasil-skor) .btn-secondary:hover {
+  background: #523224;
   transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 10px 22px -6px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 12px 24px -8px rgba(59, 35, 24, 0.38);
+}
+
+main.container:has(#hasil-skor) .btn-secondary:active {
+  transform: scale(0.95);
 }
 
 /* =========================================================
